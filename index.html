@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=i0Vj8Sbiz-GEMUI46TGReSkNoJY_gtOQH4K9q80piLYPHDWD5n4p9Kdwodf2OsF4zDlJD2wRHHltNb5x_si2IHUy0ZAkfto-9tlhud_rIFqaCo5FIEHaJ7HyD5Mu3XR71XUh_CCX6MC6qHlOjg-Uc53p6BfCh1L_lELxbZaZztAZhuObxRiTt1koY_riydaFgRptzYj-v2_5QFhAMm1o9i4LBEGlHLzYlw--hYEJiAUaMyWlv1JcA0jyd_AZqyPMZKtaJRtFuqTZSIsQApiS61nZF5Cn0Vnm2I-v6No_Rbf9hSOzWh0txUt1tPIsVjjW" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Zc3eXh53hu_OjBGCbma_MslwzKtCNZyz1MjLFwprl2oNJYGHuIWNww_50KqPefjFygx1moNDJmGXjlX3CIlM0wjThZIF28DOs4559zjazdhIHoXjBsigXnLuRSjSzkwVGxQnXYftBTBo8WM3pvAEKsCpbzxhAeeMC9JXqozNYNTHtAqYSGP9Ia2vm_alqx7_vw7loNvwsvddnM2pS8nWcscsn7HWdI2eDuFQpMD_1BqdwyLnwHpg3OKMVxeHAL8olcqHLELbBZD4sWv6aBwkJug8gXujg4azBy_PD5a9XjSmhTp5xQtG8kZSLI5huHYb" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -2171,36 +2171,56 @@ function playSelectedCombo() {
 
   const sorted = [...gameState.selectedIndices].sort((a, b) => b - a);
   const cardType = me.hand[sorted[0]];
-  sorted.forEach(i => {
-    gameState.discard.push(me.hand.splice(i, 1)[0]);
-  });
+  const removedCards = sorted.map(i => me.hand.splice(i, 1)[0]);
+  gameState.discard.push(...removedCards);
   gameState.selectedIndices = [];
   playTone(660, "triangle", 0.18);
-  addLog(`${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}»!`);
-  promptTargetSelection("Выберите соперника для кражи случайной карты", async (target) => {
-    if (target.hand.length > 0) {
-      const randIdx = Math.floor(Math.random() * target.hand.length);
-      const stolen = target.hand.splice(randIdx, 1)[0];
-      me.hand.push(stolen);
-      const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`;
-      addLog(logMsg);
+  const startLog = `${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}»!`;
+  addLog(startLog);
 
-      if (gameState.mode === "online" && gameState.roomCode) {
-        const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
-        const safeIdx = realTargetHand.length > 0 ? Math.floor(Math.random() * realTargetHand.length) : -1;
-        const realStolen = safeIdx >= 0 ? realTargetHand.splice(safeIdx, 1)[0] : stolen;
-        const nextMyHand = [...onlineMyHand.filter((_, i) => !sorted.includes(i))];
-        if (safeIdx >= 0) nextMyHand.push(realStolen);
+  promptTargetSelection("Выберите соперника для кражи случайной карты", async (target) => {
+    if (gameState.mode === "online" && gameState.roomCode) {
+      const freshMyHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${me.id}`)) || [...me.hand];
+      const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
+
+      if (realTargetHand.length > 0) {
+        const safeIdx = Math.floor(Math.random() * realTargetHand.length);
+        const realStolen = realTargetHand.splice(safeIdx, 1)[0];
+        freshMyHand.push(realStolen);
+        me.hand = [...freshMyHand];
+        target.hand = new Array(realTargetHand.length).fill("back");
+        const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[realStolen].name}» у ${target.name}!`;
+        addLog(logMsg);
 
         await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-          [`hands/${me.id}`]: nextMyHand,
-          [`players/${me.id}/cardCount`]: nextMyHand.length,
+          [`hands/${me.id}`]: freshMyHand,
+          [`players/${me.id}/cardCount`]: freshMyHand.length,
           [`hands/${target.id}`]: realTargetHand,
           [`players/${target.id}/cardCount`]: realTargetHand.length,
           "meta/discardTop": cardType,
           "meta/lastLog": logMsg
         });
+      } else {
+        const emptyMsg = `${startLog} У ${target.name} не осталось карт.`;
+        addLog(emptyMsg);
+        await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+          [`hands/${me.id}`]: freshMyHand,
+          [`players/${me.id}/cardCount`]: freshMyHand.length,
+          "meta/discardTop": cardType,
+          "meta/lastLog": emptyMsg
+        });
       }
+      renderTable();
+      return;
+    }
+
+    if (target.hand.length > 0) {
+      const randIdx = Math.floor(Math.random() * target.hand.length);
+      const stolen = target.hand.splice(randIdx, 1)[0];
+      me.hand.push(stolen);
+      addLog(`${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`);
+    } else {
+      addLog(`У ${target.name} не осталось карт для кражи.`);
     }
     renderTable();
   });
@@ -2298,7 +2318,51 @@ async function executeCardPlay(player, handIndex) {
     }
     renderTable();
   } else if (cardType === "favor") {
-    addLog(`${player.name} требует «Дань дракону»!`);
+    const favorLog = `${player.name} требует «Дань дракону»!`;
+    addLog(favorLog);
+
+    if (gameState.mode === "online" && gameState.roomCode) {
+      await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+        [`hands/${player.id}`]: player.hand,
+        [`players/${player.id}/cardCount`]: player.hand.length,
+        "meta/discardTop": cardType,
+        "meta/lastLog": favorLog
+      });
+
+      if (player.id === gameState.myId) {
+        promptTargetSelection("С кого потребовать карту?", async (target) => {
+          const freshMyHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${player.id}`)) || [...player.hand];
+          const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
+
+          if (realTargetHand.length > 0) {
+            const idx = Math.floor(Math.random() * realTargetHand.length);
+            const gifted = realTargetHand.splice(idx, 1)[0];
+            freshMyHand.push(gifted);
+            player.hand = [...freshMyHand];
+            target.hand = new Array(realTargetHand.length).fill("back");
+            const resultLog = `${target.name} отдал(а) карту «${CARD_DEFS[gifted].name}» игроку ${player.name}.`;
+            addLog(resultLog);
+
+            await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+              [`hands/${player.id}`]: freshMyHand,
+              [`players/${player.id}/cardCount`]: freshMyHand.length,
+              [`hands/${target.id}`]: realTargetHand,
+              [`players/${target.id}/cardCount`]: realTargetHand.length,
+              "meta/lastLog": resultLog
+            });
+          } else {
+            const emptyLog = `У ${target.name} нет карт для «Дани дракону».`;
+            addLog(emptyLog);
+            await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+              "meta/lastLog": emptyLog
+            });
+          }
+          renderTable();
+        });
+      }
+      return;
+    }
+
     if (player.id === gameState.myId) {
       promptTargetSelection("С кого потребовать карту?", (target) => {
         if (target.hand.length > 0) {
