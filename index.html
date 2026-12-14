@@ -6,8 +6,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
-<title>Взрывные Дракончики — Карточная онлайн-игра (PixiJS + Firebase)</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=jbs7p8-VNepZcgnyQ5fAHS8ciIhE4td2rOs-uZxA4ecCevBUX9M2IiAPUFHVA1oGE2nrOu00kmqFWutDfv_wNhxDdLb5OK74sWHk2yn_UMqMQfYdivRVSIUnMDhJSC5IhyXziX9sJFjhnEULLRbuCMiYhmV5MXJ-UBiSvssYuKw4CCZUPCzgkfdm-SEySFikFLmd08s-lVAfnlnlLM6hR95SJtdsCG3TqqgZT6elGwlC_yWbu7-BPYHlvJb_l9PzposrMwKiRSCMN0fD_ZVpuS52VbhS7RCDgbrJxIxe1pN5E_bfcL9RzYxCYnb-5fsu" charset="UTF-8"></script><style>
+<title>Взрывные Дракончики — Карточная онлайн-игра</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ulMmdQiDecLudRUUq_-h1_-MwTBtTW5Skqvj6V1-IwGmH9MtmbyB21gyTvjMlRYnyLDDngqy2KyJajfncPCHJ_Jt2WC0b4O3TZpek1jTnctAsnO_O7kz_RKOISQZHjAPi3dQOkPzJw84i2_yJ88YKqV6zio4kfPBTtuOAMIXYvElNaFrgxDpNGXNAtr-wT9kBbo8rrxNljIQQjwsdj-2cbPLkStT8C2gd4TwJS5G-Iwi9IlxrrWUmEvn0NC40WJXMmipui7ZE9EzvSadoDpIi-A1LZlqdvk8DVAX1oNYobv9dQ5jG3TYgOqHOSnFRdtP" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -51,6 +51,40 @@
     20%, 80% { transform: translate3d(3px, -2px, 0); }
     30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
     40%, 60% { transform: translate3d(4px, -1px, 0); }
+  }
+
+  @keyframes cardDrawIn {
+    0% {
+      opacity: 0;
+      transform: translateY(-44px) scale(0.78) rotate(-6deg);
+    }
+    70% {
+      opacity: 1;
+      transform: translateY(4px) scale(1.03) rotate(1deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes cardDiscardOut {
+    0% {
+      opacity: 0.35;
+      transform: translateY(28px) scale(0.86) rotate(-5deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1) rotate(0deg);
+    }
+  }
+
+  .card-enter-anim {
+    animation: cardDrawIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .card-discard-anim {
+    animation: cardDiscardOut 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
   header {
@@ -230,6 +264,7 @@
     color: #fff;
     font-size: 0.96rem;
     outline: none;
+    user-select: text;
   }
 
   input:focus, select:focus {
@@ -301,7 +336,7 @@
     gap: 12px;
     flex-wrap: wrap;
     width: 100%;
-    max-width: 1100px;
+    max-width: 1120px;
   }
 
   .opponent-seat {
@@ -342,21 +377,21 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 22px;
+    gap: 18px;
     flex-wrap: wrap;
     width: 100%;
-    max-width: 1100px;
+    max-width: 1140px;
   }
 
   .piles-row {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
   }
 
   .deck-pile, .discard-pile {
-    width: 148px;
-    height: 204px;
+    width: 146px;
+    height: 202px;
     border-radius: 16px;
     display: flex;
     flex-direction: column;
@@ -409,8 +444,8 @@
     backdrop-filter: blur(6px);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
-    padding: 12px 16px;
-    width: 300px;
+    padding: 12px 14px;
+    width: 285px;
     max-width: 92vw;
   }
 
@@ -432,20 +467,87 @@
   }
 
   .log-box {
-    height: 104px;
+    height: 92px;
     overflow-y: auto;
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     background: rgba(0, 0, 0, 0.3);
     border-radius: 10px;
-    padding: 8px 10px;
-    line-height: 1.38;
+    padding: 7px 9px;
+    line-height: 1.35;
   }
 
   .log-entry {
     margin-bottom: 4px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
     padding-bottom: 2px;
+  }
+
+  /* --- CHAT PANEL --- */
+  .chat-panel {
+    background: rgba(29, 23, 46, 0.9);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 10px 12px;
+    width: 300px;
+    max-width: 92vw;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .chat-title {
+    font-size: 0.86rem;
+    font-weight: 800;
+    color: var(--gold-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .chat-messages {
+    height: 98px;
+    overflow-y: auto;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 10px;
+    padding: 7px 9px;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .chat-msg {
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .chat-msg strong {
+    color: var(--gold);
+    font-weight: 700;
+  }
+
+  .chat-msg span {
+    color: #e2e8f0;
+  }
+
+  .chat-form {
+    display: flex;
+    gap: 6px;
+  }
+
+  .chat-input {
+    padding: 8px 10px !important;
+    font-size: 0.85rem !important;
+    border-radius: 8px !important;
+  }
+
+  .chat-send-btn {
+    padding: 8px 12px;
+    font-size: 0.84rem;
+    border-radius: 8px;
+    white-space: nowrap;
   }
 
   .player-zone {
@@ -459,7 +561,7 @@
 
   .hand-actions {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
@@ -467,7 +569,7 @@
   }
 
   .hand-hint {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     color: var(--text-muted);
     text-align: center;
   }
@@ -484,8 +586,8 @@
   }
 
   .game-card {
-    width: 148px;
-    height: 206px;
+    width: 146px;
+    height: 204px;
     border-radius: 16px;
     padding: 9px;
     display: flex;
@@ -541,7 +643,6 @@
   .theme-seethefuture { background: linear-gradient(160deg, #2e1065 0%, #6d28d9 55%, #c084fc 100%); border-color: #e9d5ff; }
   .theme-shuffle   { background: linear-gradient(160deg, #3f2e05 0%, #854d0e 55%, #eab308 100%); border-color: #fef08a; }
   .theme-favor     { background: linear-gradient(160deg, #4c0519 0%, #9f1239 55%, #fb7185 100%); border-color: #fecdd3; }
-  .theme-nope      { background: linear-gradient(160deg, #3b0764 0%, #86198f 55%, #e879f9 100%); border-color: #f5d0fe; }
   .theme-dragon-ruby    { background: linear-gradient(160deg, #450a0a 0%, #991b1b 60%, #ef4444 100%); }
   .theme-dragon-emerald { background: linear-gradient(160deg, #052e16 0%, #166534 60%, #22c55e 100%); }
   .theme-dragon-sapphire{ background: linear-gradient(160deg, #172554 0%, #1e40af 60%, #3b82f6 100%); }
@@ -568,8 +669,8 @@
   }
 
   .card-art svg {
-    width: 80px;
-    height: 80px;
+    width: 78px;
+    height: 78px;
     filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
   }
 
@@ -638,7 +739,7 @@
       padding-top: calc(8px + env(safe-area-inset-top));
     }
     .logo {
-      font-size: 0.98rem;
+      font-size: 0.96rem;
     }
     .badge-status {
       font-size: 0.68rem;
@@ -659,7 +760,7 @@
       grid-template-columns: 1fr;
     }
     .btn-primary, .btn-gold {
-      min-height: 46px;
+      min-height: 44px;
     }
     #game-screen {
       justify-content: flex-start;
@@ -687,21 +788,21 @@
       justify-content: center;
     }
     .deck-pile, .discard-pile {
-      width: 130px;
-      height: 178px;
+      width: 128px;
+      height: 176px;
     }
-    .status-panel {
+    .status-panel, .chat-panel {
       width: 100%;
       max-width: 100%;
-      padding: 10px 12px;
+      padding: 9px 11px;
     }
-    .log-box {
-      height: 72px;
+    .log-box, .chat-messages {
+      height: 68px;
       font-size: 0.76rem;
     }
     #play-combo-btn {
       width: 100%;
-      min-height: 46px;
+      min-height: 44px;
     }
     .hand-container {
       flex-wrap: nowrap;
@@ -717,13 +818,13 @@
       display: none;
     }
     .game-card {
-      width: 140px;
-      height: 192px;
+      width: 138px;
+      height: 190px;
       scroll-snap-align: center;
     }
     .card-art svg {
-      width: 68px;
-      height: 68px;
+      width: 66px;
+      height: 66px;
     }
   }
 </style>
@@ -818,12 +919,25 @@
       <div class="turns-left-pill" id="turns-left-pill">Осталось взять карт: 1</div>
       <div class="log-box" id="log-box"></div>
     </div>
+
+    <div class="chat-panel">
+      <div class="chat-title">
+        <span>💬 Чат стола</span>
+        <span id="chat-mode-label" style="font-size:0.7rem; color:var(--text-muted)">Комната</span>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <form class="chat-form" onsubmit="handleChatSubmit(event)">
+        <input type="text" id="chat-input" class="chat-input" placeholder="Написать сообщение..." maxlength="140" autocomplete="off">
+        <button type="submit" class="btn-gold chat-send-btn">➤</button>
+      </form>
+    </div>
   </div>
 
   <div class="player-zone">
     <div class="hand-actions">
       <button class="btn-gold" id="play-combo-btn" style="display:none" onclick="playSelectedCombo()">✨ Сыграть комбо (кража карты)</button>
-      <span class="hand-hint">Листайте карты свайпом, нажмите на карту действия или на колоду</span>
+      <button class="btn-ghost" id="sort-hand-btn" onclick="sortHandByType()">🔀 Сортировать по типу</button>
+      <span class="hand-hint">Листайте свайпом, выберите 2 одинаковых дракончика или нажмите на карту/колоду</span>
     </div>
     <div class="hand-container" id="hand-container"></div>
   </div>
@@ -895,7 +1009,7 @@
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
   import {
-    getDatabase, ref, set, get, update, onValue, onDisconnect
+    getDatabase, ref, set, get, update, onValue, push, onDisconnect
   } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
   const firebaseConfig = {
@@ -932,6 +1046,7 @@
         defuseTargetUid: null,
         deckCount: 0,
         discardTop: null,
+        discardTick: 0,
         lastLog: `${playerName} создал(а) комнату ${roomCode}`
       },
       players: {
@@ -965,13 +1080,26 @@
   }
 
   function subscribeRoom(roomCode, uid, callback) {
-    let state = { meta: null, players: {}, myHand: [] };
+    let state = { meta: null, players: {}, myHand: [], chat: [] };
     const notify = () => {
       if (state.meta) callback({ ...state, uid, isHost: state.meta.hostUid === uid });
     };
     onValue(ref(db, `rooms/${roomCode}/meta`), (s) => { state.meta = s.val(); notify(); });
     onValue(ref(db, `rooms/${roomCode}/players`), (s) => { state.players = s.val() || {}; notify(); });
     onValue(ref(db, `rooms/${roomCode}/hands/${uid}`), (s) => { state.myHand = s.val() || []; notify(); });
+    onValue(ref(db, `rooms/${roomCode}/chat`), (s) => {
+      const raw = s.val() || {};
+      state.chat = Object.values(raw).slice(-60);
+      notify();
+    });
+  }
+
+  async function sendChatMessage(roomCode, senderName, text) {
+    await push(ref(db, `rooms/${roomCode}/chat`), {
+      sender: senderName,
+      text,
+      ts: Date.now()
+    });
   }
 
   async function updateRoomState(roomCode, updates) {
@@ -987,6 +1115,7 @@
     createRoom,
     joinRoom,
     subscribeRoom,
+    sendChatMessage,
     updateRoomState,
     readPath
   };
@@ -1084,30 +1213,35 @@ const CARD_DEFS = {
   exploding: {
     name: "Огненный Дракончик",
     theme: "theme-exploding",
+    sortOrder: 90,
     desc: "БАБАХ! Вы выбываете без Огнеупорного щита.",
     svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="30" fill="#ff6a00"/><path d="M50 10 L62 32 L85 24 L72 46 L90 62 L65 67 L70 90 L50 74 L30 90 L35 67 L10 62 L28 46 L15 24 L38 32 Z" fill="#ff3d00"/><circle cx="40" cy="49" r="5" fill="#fff"/><circle cx="60" cy="49" r="5" fill="#fff"/><circle cx="40" cy="49" r="2.5" fill="#180404"/><circle cx="60" cy="49" r="2.5" fill="#180404"/></svg>`
   },
   defuse: {
     name: "Огнеупорный щит",
     theme: "theme-defuse",
+    sortOrder: 10,
     desc: "Спасает от взрыва и прячет Дракончика в колоду.",
     svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L84 24 V52 C84 73 68 86 50 92 C32 86 16 73 16 52 V24 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="3.5"/><path d="M37 52 L46 61 L65 41" fill="none" stroke="#ecfdf5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   },
   attack: {
     name: "Рёв дракона",
     theme: "theme-attack",
+    sortOrder: 20,
     desc: "Без взятия карты! Следующий ходит 2 раза.",
     svg: `<svg viewBox="0 0 100 100"><path d="M22 72 L76 18 L84 26 L30 80 Z" fill="#fed7aa"/><path d="M78 72 L24 18 L16 26 L70 80 Z" fill="#fdba74"/><circle cx="50" cy="50" r="16" fill="#ea580c" stroke="#fff" stroke-width="3"/></svg>`
   },
   skip: {
     name: "Улететь",
     theme: "theme-skip",
+    sortOrder: 25,
     desc: "Завершает ваш ход без взятия карты.",
     svg: `<svg viewBox="0 0 100 100"><path d="M14 58 C24 24 55 19 86 28 C68 42 62 55 68 73 C52 62 34 64 14 58 Z" fill="#7dd3fc" stroke="#f0f9ff" stroke-width="3"/></svg>`
   },
   seethefuture: {
     name: "Око провидца",
     theme: "theme-seethefuture",
+    sortOrder: 30,
     desc: "Показывает 3 верхние карты колоды.",
     svg: `<svg viewBox="0 0 100 100"><path d="M10 50 Q50 14 90 50 Q50 86 10 50 Z" fill="#f3e8ff" stroke="#c084fc" stroke-width="3.5"/><circle cx="50" cy="50" r="16" fill="#7e22ce"/><circle cx="50" cy="50" r="7" fill="#1e1b4b"/><circle cx="44" cy="44" r="3" fill="#fff"/></svg>`
   },
@@ -1115,6 +1249,7 @@ const CARD_DEFS = {
     type: "shuffle",
     name: "Вихрь хвостов",
     theme: "theme-shuffle",
+    sortOrder: 35,
     desc: "Перемешивает колоду.",
     svg: `<svg viewBox="0 0 100 100"><path d="M22 35 H68 L58 24 M78 65 H32 L42 76" fill="none" stroke="#fef08a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   },
@@ -1122,6 +1257,7 @@ const CARD_DEFS = {
     type: "favor",
     name: "Дань дракону",
     theme: "theme-favor",
+    sortOrder: 40,
     desc: "Соперник отдаёт вам 1 случайную карту.",
     svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 82,42 50,86 18,42" fill="#fb7185" stroke="#ffe4e6" stroke-width="3"/></svg>`
   },
@@ -1130,6 +1266,7 @@ const CARD_DEFS = {
     name: "Рубиновый дракон",
     theme: "theme-dragon-ruby",
     isCombo: true,
+    sortOrder: 50,
     desc: "2 одинаковых — кража карты у соперника.",
     svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#dc2626"/><circle cx="40" cy="48" r="4.5" fill="#fef08a"/><circle cx="60" cy="48" r="4.5" fill="#fef08a"/></svg>`
   },
@@ -1138,6 +1275,7 @@ const CARD_DEFS = {
     name: "Изумрудный дракон",
     theme: "theme-dragon-emerald",
     isCombo: true,
+    sortOrder: 51,
     desc: "2 одинаковых — кража карты у соперника.",
     svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#16a34a"/><circle cx="40" cy="48" r="4.5" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#fff"/></svg>`
   },
@@ -1146,6 +1284,7 @@ const CARD_DEFS = {
     name: "Сапфировый дракон",
     theme: "theme-dragon-sapphire",
     isCombo: true,
+    sortOrder: 52,
     desc: "2 одинаковых — кража карты у соперника.",
     svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#2563eb"/><circle cx="40" cy="48" r="4.5" fill="#fde047"/><circle cx="60" cy="48" r="4.5" fill="#fde047"/></svg>`
   },
@@ -1154,6 +1293,7 @@ const CARD_DEFS = {
     name: "Янтарный дракон",
     theme: "theme-dragon-amber",
     isCombo: true,
+    sortOrder: 53,
     desc: "2 одинаковых — кража карты у соперника.",
     svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#d97706"/><circle cx="40" cy="48" r="4.5" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#fff"/></svg>`
   }
@@ -1207,7 +1347,11 @@ let gameState = {
   turnIndex: 0,
   turnsRemaining: 1,
   selectedIndices: [],
+  comboResolving: false,
+  lastDrawnIndex: -1,
+  discardAnimCounter: 0,
   logs: [],
+  chatMessages: [],
   active: false,
   processingOnlineDraw: false,
   defuseModalShown: false
@@ -1216,6 +1360,8 @@ let gameState = {
 let onlineMeta = null;
 let onlinePlayersMap = {};
 let onlineMyHand = [];
+let prevMyHandLen = 0;
+let prevDeckCount = 0;
 
 function getCurrentDeckLength() {
   return gameState.mode === "online" ? (onlineMeta ? (onlineMeta.deckCount || 0) : 0) : gameState.deck.length;
@@ -1227,6 +1373,57 @@ function addLog(msg) {
   if (gameState.logs.length > 30) gameState.logs.pop();
   const box = document.getElementById("log-box");
   if (box) box.innerHTML = gameState.logs.map(l => `<div class="log-entry">• ${l}</div>`).join("");
+}
+
+function renderChat() {
+  const box = document.getElementById("chat-messages");
+  const modeLabel = document.getElementById("chat-mode-label");
+  if (modeLabel) {
+    modeLabel.textContent = gameState.mode === "online" && gameState.roomCode
+      ? `Комната ${gameState.roomCode}`
+      : "За столом";
+  }
+  if (!box) return;
+  if (!gameState.chatMessages.length) {
+    box.innerHTML = `<div style="color:var(--text-muted); font-size:0.75rem">Сообщений пока нет. Напишите первым!</div>`;
+    return;
+  }
+  box.innerHTML = gameState.chatMessages.map(m =>
+    `<div class="chat-msg"><strong>${escapeHtml(m.sender)}:</strong> <span>${escapeHtml(m.text)}</span></div>`
+  ).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+function escapeHtml(str) {
+  return String(str || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+async function handleChatSubmit(e) {
+  e.preventDefault();
+  const input = document.getElementById("chat-input");
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+
+  const me = gameState.players.find(p => p.id === gameState.myId);
+  const senderName = me ? me.name : (gameState.mode === "online"
+    ? (document.getElementById("online-player-name")?.value.trim() || "Игрок")
+    : (document.getElementById("local-player-name")?.value.trim() || "Игрок"));
+
+  input.value = "";
+  playTone(700, "sine", 0.06, 0.05);
+
+  if (gameState.mode === "online" && gameState.roomCode && window.DragonNetBridge.sendChatMessage) {
+    await window.DragonNetBridge.sendChatMessage(gameState.roomCode, senderName, text);
+  } else {
+    gameState.chatMessages.push({ sender: senderName, text, ts: Date.now() });
+    if (gameState.chatMessages.length > 60) gameState.chatMessages.shift();
+    renderChat();
+  }
 }
 
 function switchModeTab(tab) {
@@ -1247,7 +1444,9 @@ function closeModal(id) { document.getElementById(id).classList.remove("open"); 
 function returnToMenu() {
   gameState.active = false;
   gameState.defuseModalShown = false;
+  gameState.comboResolving = false;
   closeModal("defuse-modal");
+  closeModal("target-modal");
   closeModal("gameover-modal");
   showScreen("lobby-screen");
 }
@@ -1308,14 +1507,22 @@ function startLocalGame() {
     turnIndex: 0,
     turnsRemaining: 1,
     selectedIndices: [],
+    comboResolving: false,
+    lastDrawnIndex: -1,
+    discardAnimCounter: 0,
     logs: [],
+    chatMessages: [],
     active: true,
     processingOnlineDraw: false,
     defuseModalShown: false
   };
 
+  prevMyHandLen = players[0].hand.length;
+  prevDeckCount = gameState.deck.length;
+
   showScreen("game-screen");
   addLog(`Партия началась! Участников: ${players.length}.`);
+  renderChat();
   renderTable();
 }
 
@@ -1377,6 +1584,10 @@ async function onOnlineRoomUpdate(data) {
   onlineMeta = data.meta || null;
   onlinePlayersMap = data.players || {};
   onlineMyHand = Array.isArray(data.myHand) ? data.myHand : [];
+  if (Array.isArray(data.chat)) {
+    gameState.chatMessages = data.chat;
+    renderChat();
+  }
 
   const listEl = document.getElementById("online-players-list");
   const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
@@ -1397,6 +1608,19 @@ async function onOnlineRoomUpdate(data) {
     gameState.isHost = data.isHost;
     gameState.phase = onlineMeta.phase || "normal";
     showScreen("game-screen");
+
+    const deckNow = onlineMeta.deckCount || 0;
+    if (onlineMyHand.length > prevMyHandLen && deckNow < prevDeckCount) {
+      gameState.lastDrawnIndex = onlineMyHand.length - 1;
+    } else if (onlineMyHand.length <= prevMyHandLen) {
+      gameState.lastDrawnIndex = -1;
+    }
+    prevMyHandLen = onlineMyHand.length;
+    prevDeckCount = deckNow;
+
+    if (onlineMeta.discardTick && onlineMeta.discardTick !== gameState.discardAnimCounter) {
+      gameState.discardAnimCounter = onlineMeta.discardTick;
+    }
 
     gameState.players = entries.map(([uid, p]) => ({
       id: uid,
@@ -1423,7 +1647,7 @@ async function onOnlineRoomUpdate(data) {
       closeModal("defuse-modal");
     }
 
-    renderTable(onlineMeta.deckCount || 0);
+    renderTable(deckNow);
   } else if (onlineMeta.status === "finished") {
     gameState.active = false;
     const isMeWinner = onlineMeta.winnerUid === data.uid;
@@ -1450,6 +1674,7 @@ async function startOnlineMatch() {
     "meta/defuseTargetUid": null,
     "meta/deckCount": deck.length,
     "meta/discardTop": null,
+    "meta/discardTick": 0,
     "meta/lastLog": `Партия началась! Первым ходит ${players[0].name}.`,
     "secretDeck": { hostUid: gameState.myId, cards: deck }
   };
@@ -1476,6 +1701,7 @@ async function hostResolvePendingDraw(drawerUid, entries) {
     const drawerName = drawerEntry ? drawerEntry[1].name : "Игрок";
     let drawerHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${drawerUid}`)) || [];
     const drawn = freshDeck.shift();
+    const nextDiscardTick = (onlineMeta.discardTick || 0) + 1;
 
     const updates = {
       "meta/pendingDrawBy": null,
@@ -1490,12 +1716,14 @@ async function hostResolvePendingDraw(drawerUid, entries) {
         updates[`hands/${drawerUid}`] = drawerHand;
         updates[`players/${drawerUid}/cardCount`] = drawerHand.length;
         updates["meta/discardTop"] = "defuse";
+        updates["meta/discardTick"] = nextDiscardTick;
         updates["meta/phase"] = "defuse_insert";
         updates["meta/defuseTargetUid"] = drawerUid;
         updates["meta/lastLog"] = `🛡️ ${drawerName} спасся Огнеупорным щитом от Огненного Дракончика!`;
       } else {
         updates[`players/${drawerUid}/alive`] = false;
         updates["meta/discardTop"] = "exploding";
+        updates["meta/discardTick"] = nextDiscardTick;
         updates["meta/phase"] = "normal";
         const updatedEntries = entries.map(([uid, p]) => uid === drawerUid ? [uid, { ...p, alive: false }] : [uid, p]);
         const aliveList = updatedEntries.filter(([, p]) => p.alive !== false);
@@ -1534,10 +1762,10 @@ async function hostResolvePendingDraw(drawerUid, entries) {
   }
 }
 
-function createCardElement(type, index = -1, isSelected = false) {
+function createCardElement(type, index = -1, isSelected = false, extraAnimClass = "") {
   const def = CARD_DEFS[type] || CARD_DEFS.dragon_ruby;
   const div = document.createElement("div");
-  div.className = `game-card ${def.theme} ${isSelected ? "selected" : ""}`;
+  div.className = `game-card ${def.theme} ${isSelected ? "selected" : ""} ${extraAnimClass}`.trim();
   div.innerHTML = `
     <div class="card-header">
       <span>${def.name}</span>
@@ -1599,7 +1827,8 @@ function renderTable(overrideDeckCount = null) {
   const discardEl = document.getElementById("discard-pile");
   discardEl.innerHTML = "";
   if (gameState.discard.length > 0) {
-    discardEl.appendChild(createCardElement(gameState.discard[gameState.discard.length - 1]));
+    const topDiscard = gameState.discard[gameState.discard.length - 1];
+    discardEl.appendChild(createCardElement(topDiscard, -1, false, "card-discard-anim"));
   } else {
     discardEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.84rem">Сброс пуст</span>`;
   }
@@ -1612,12 +1841,18 @@ function renderTable(overrideDeckCount = null) {
   handEl.innerHTML = "";
   if (me && me.alive) {
     me.hand.forEach((cardType, idx) => {
-      handEl.appendChild(createCardElement(cardType, idx, gameState.selectedIndices.includes(idx)));
+      const animCls = idx === gameState.lastDrawnIndex ? "card-enter-anim" : "";
+      handEl.appendChild(createCardElement(cardType, idx, gameState.selectedIndices.includes(idx), animCls));
     });
   }
 
+  const sortBtn = document.getElementById("sort-hand-btn");
+  if (sortBtn) {
+    sortBtn.disabled = !me || !me.alive || me.hand.length < 2 || gameState.comboResolving;
+  }
+
   const comboBtn = document.getElementById("play-combo-btn");
-  if (isMyTurn && gameState.selectedIndices.length === 2 && me) {
+  if (isMyTurn && !gameState.comboResolving && gameState.selectedIndices.length === 2 && me) {
     const c1 = me.hand[gameState.selectedIndices[0]];
     const c2 = me.hand[gameState.selectedIndices[1]];
     comboBtn.style.display = (c1 === c2 && CARD_DEFS[c1]?.isCombo) ? "inline-block" : "none";
@@ -1626,7 +1861,30 @@ function renderTable(overrideDeckCount = null) {
   }
 }
 
+async function sortHandByType() {
+  const me = gameState.players.find(p => p.id === gameState.myId);
+  if (!me || !me.alive || me.hand.length < 2) return;
+  gameState.selectedIndices = [];
+  gameState.lastDrawnIndex = -1;
+  me.hand.sort((a, b) => {
+    const oa = CARD_DEFS[a]?.sortOrder ?? 99;
+    const ob = CARD_DEFS[b]?.sortOrder ?? 99;
+    if (oa !== ob) return oa - ob;
+    return String(a).localeCompare(String(b));
+  });
+  playTone(540, "sine", 0.08);
+  if (gameState.mode === "online" && gameState.roomCode) {
+    onlineMyHand = [...me.hand];
+    prevMyHandLen = me.hand.length;
+    await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+      [`hands/${me.id}`]: me.hand
+    });
+  }
+  renderTable();
+}
+
 function onHandCardClick(index, cx = null, cy = null) {
+  if (gameState.comboResolving) return;
   const currentPlayer = gameState.players[gameState.turnIndex];
   if (!currentPlayer || currentPlayer.id !== gameState.myId) {
     addLog("Сейчас не ваш ход!");
@@ -1651,8 +1909,11 @@ function onHandCardClick(index, cx = null, cy = null) {
       if (gameState.selectedIndices.length > 0 && currentPlayer.hand[gameState.selectedIndices[0]] !== cardType) {
         gameState.selectedIndices = [];
       }
-      if (gameState.selectedIndices.length >= 2) gameState.selectedIndices.shift();
-      gameState.selectedIndices.push(index);
+      if (gameState.selectedIndices.length >= 2) {
+        gameState.selectedIndices = [index];
+      } else {
+        gameState.selectedIndices.push(index);
+      }
     }
     playTone(520, "sine", 0.08);
     triggerPixiEffect(0xf5b942, cx, cy);
@@ -1664,61 +1925,109 @@ function onHandCardClick(index, cx = null, cy = null) {
   executeCardPlay(currentPlayer, index, cx, cy);
 }
 
-function playSelectedCombo() {
+async function playSelectedCombo() {
+  if (gameState.comboResolving) return;
   const me = gameState.players[gameState.turnIndex];
   if (!me || me.id !== gameState.myId || gameState.selectedIndices.length !== 2) return;
 
-  const sorted = [...gameState.selectedIndices].sort((a, b) => b - a);
+  const idxA = gameState.selectedIndices[0];
+  const idxB = gameState.selectedIndices[1];
+  if (idxA === idxB || !me.hand[idxA] || me.hand[idxA] !== me.hand[idxB] || !CARD_DEFS[me.hand[idxA]]?.isCombo) {
+    gameState.selectedIndices = [];
+    renderTable();
+    return;
+  }
+
+  gameState.comboResolving = true;
+  const sorted = [idxA, idxB].sort((a, b) => b - a);
   const cardType = me.hand[sorted[0]];
   const removed = sorted.map(i => me.hand.splice(i, 1)[0]);
   gameState.discard.push(...removed);
   gameState.selectedIndices = [];
+  gameState.lastDrawnIndex = -1;
+  gameState.discardAnimCounter++;
+
   playTone(660, "triangle", 0.18);
   triggerPixiEffect(0xf5b942);
-  const startLog = `${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}»!`;
+  const startLog = `${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}» (карты ушли в сброс)!`;
   addLog(startLog);
 
-  promptTargetSelection("Выберите соперника для кражи случайной карты", async (target) => {
-    if (gameState.mode === "online" && gameState.roomCode) {
-      const freshMyHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${me.id}`)) || [...me.hand];
-      const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
-      if (realTargetHand.length > 0) {
-        const idx = Math.floor(Math.random() * realTargetHand.length);
-        const stolen = realTargetHand.splice(idx, 1)[0];
-        freshMyHand.push(stolen);
-        me.hand = [...freshMyHand];
-        target.hand = new Array(realTargetHand.length).fill("back");
-        const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`;
-        addLog(logMsg);
-        await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-          [`hands/${me.id}`]: freshMyHand,
-          [`players/${me.id}/cardCount`]: freshMyHand.length,
-          [`hands/${target.id}`]: realTargetHand,
-          [`players/${target.id}/cardCount`]: realTargetHand.length,
-          "meta/discardTop": cardType,
-          "meta/lastLog": logMsg
-        });
-      }
-      renderTable();
-      return;
-    }
+  if (gameState.mode === "online" && gameState.roomCode) {
+    onlineMyHand = [...me.hand];
+    prevMyHandLen = me.hand.length;
+    await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+      [`hands/${me.id}`]: me.hand,
+      [`players/${me.id}/cardCount`]: me.hand.length,
+      "meta/discardTop": cardType,
+      "meta/discardTick": gameState.discardAnimCounter,
+      "meta/lastLog": startLog
+    });
+  }
 
-    if (target.hand.length > 0) {
-      const idx = Math.floor(Math.random() * target.hand.length);
-      const stolen = target.hand.splice(idx, 1)[0];
-      me.hand.push(stolen);
-      addLog(`${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`);
+  renderTable();
+
+  promptTargetSelection(
+    "Выберите соперника для кражи случайной карты",
+    async (target) => {
+      try {
+        if (gameState.mode === "online" && gameState.roomCode) {
+          const freshMyHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${me.id}`)) || [...me.hand];
+          const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
+          if (realTargetHand.length > 0) {
+            const idx = Math.floor(Math.random() * realTargetHand.length);
+            const stolen = realTargetHand.splice(idx, 1)[0];
+            freshMyHand.push(stolen);
+            me.hand = [...freshMyHand];
+            onlineMyHand = [...freshMyHand];
+            gameState.lastDrawnIndex = freshMyHand.length - 1;
+            prevMyHandLen = freshMyHand.length;
+            target.hand = new Array(realTargetHand.length).fill("back");
+            const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`;
+            addLog(logMsg);
+            await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+              [`hands/${me.id}`]: freshMyHand,
+              [`players/${me.id}/cardCount`]: freshMyHand.length,
+              [`hands/${target.id}`]: realTargetHand,
+              [`players/${target.id}/cardCount`]: realTargetHand.length,
+              "meta/lastLog": logMsg
+            });
+          } else {
+            addLog(`У ${target.name} нет карт для кражи.`);
+          }
+          renderTable();
+          return;
+        }
+
+        if (target.hand.length > 0) {
+          const idx = Math.floor(Math.random() * target.hand.length);
+          const stolen = target.hand.splice(idx, 1)[0];
+          me.hand.push(stolen);
+          gameState.lastDrawnIndex = me.hand.length - 1;
+          addLog(`${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`);
+        } else {
+          addLog(`У ${target.name} нет карт для кражи.`);
+        }
+        renderTable();
+      } finally {
+        gameState.comboResolving = false;
+        renderTable();
+      }
+    },
+    () => {
+      gameState.comboResolving = false;
+      renderTable();
     }
-    renderTable();
-  });
+  );
 }
 
 async function syncOnlineCardPlay(player, cardType, nextTurnUid, nextTurnsRemaining, logText, newDeck = null) {
   if (gameState.mode !== "online" || !gameState.roomCode) return;
+  gameState.discardAnimCounter++;
   const updates = {
     [`hands/${player.id}`]: player.hand,
     [`players/${player.id}/cardCount`]: player.hand.length,
     "meta/discardTop": cardType,
+    "meta/discardTick": gameState.discardAnimCounter,
     "meta/lastLog": logText
   };
   if (nextTurnUid) updates["meta/turnUid"] = nextTurnUid;
@@ -1733,6 +2042,8 @@ async function syncOnlineCardPlay(player, cardType, nextTurnUid, nextTurnsRemain
 async function executeCardPlay(player, handIndex, cx = null, cy = null) {
   const cardType = player.hand.splice(handIndex, 1)[0];
   gameState.discard.push(cardType);
+  gameState.lastDrawnIndex = -1;
+  gameState.discardAnimCounter++;
   playTone(580, "triangle", 0.15);
   triggerPixiEffect(0x38bdf8, cx, cy);
 
@@ -1780,6 +2091,9 @@ async function executeCardPlay(player, handIndex, cx = null, cy = null) {
             const gifted = realTargetHand.splice(idx, 1)[0];
             freshMyHand.push(gifted);
             player.hand = [...freshMyHand];
+            onlineMyHand = [...freshMyHand];
+            gameState.lastDrawnIndex = freshMyHand.length - 1;
+            prevMyHandLen = freshMyHand.length;
             target.hand = new Array(realTargetHand.length).fill("back");
             const logMsg = `${target.name} отдал(а) карту «${CARD_DEFS[gifted].name}» игроку ${player.name}.`;
             addLog(logMsg);
@@ -1828,6 +2142,7 @@ async function executeCardPlay(player, handIndex, cx = null, cy = null) {
           const idx = Math.floor(Math.random() * target.hand.length);
           const gifted = target.hand.splice(idx, 1)[0];
           player.hand.push(gifted);
+          gameState.lastDrawnIndex = player.hand.length - 1;
           addLog(`${target.name} отдал(а) карту «${CARD_DEFS[gifted].name}».`);
         }
         renderTable();
@@ -1845,10 +2160,11 @@ async function executeCardPlay(player, handIndex, cx = null, cy = null) {
   }
 }
 
-function promptTargetSelection(title, onSelect) {
+function promptTargetSelection(title, onSelect, onCancel = null) {
   const targets = gameState.players.filter(p => p.alive && p.id !== gameState.myId && p.hand.length > 0);
   if (!targets.length) {
     addLog("У соперников нет карт для кражи.");
+    if (onCancel) onCancel();
     renderTable();
     return;
   }
@@ -1865,10 +2181,19 @@ function promptTargetSelection(title, onSelect) {
     };
     list.appendChild(btn);
   });
+  const cancelBtn = document.createElement("button");
+  cancelBtn.className = "btn-ghost";
+  cancelBtn.textContent = "Отмена";
+  cancelBtn.onclick = () => {
+    closeModal("target-modal");
+    if (onCancel) onCancel();
+  };
+  list.appendChild(cancelBtn);
   openModal("target-modal");
 }
 
-async function handleDrawClick(e) {
+async function handleDrawClick() {
+  if (gameState.comboResolving) return;
   const currentPlayer = gameState.players[gameState.turnIndex];
   if (!currentPlayer || currentPlayer.id !== gameState.myId || !gameState.active) return;
   const rect = document.getElementById("deck-pile-el").getBoundingClientRect();
@@ -1893,6 +2218,8 @@ function drawCardForPlayer(player) {
     if (defuseIdx >= 0) {
       player.hand.splice(defuseIdx, 1);
       gameState.discard.push("defuse");
+      gameState.lastDrawnIndex = -1;
+      gameState.discardAnimCounter++;
       playTone(740, "triangle", 0.3);
       triggerPixiEffect(0x10b981);
       addLog(`🛡️ ${player.name} спасся Огнеупорным щитом!`);
@@ -1903,12 +2230,14 @@ function drawCardForPlayer(player) {
       } else {
         const pos = Math.floor(Math.random() * (gameState.deck.length + 1));
         gameState.deck.splice(pos, 0, "exploding");
-        endSingleTurn(true);
+        endSingleTurn();
         return;
       }
     } else {
       player.alive = false;
       gameState.discard.push("exploding");
+      gameState.lastDrawnIndex = -1;
+      gameState.discardAnimCounter++;
       playTone(130, "sawtooth", 0.5, 0.15);
       triggerPixiEffect(0xff2a00);
       addLog(`💥 БУМ! ${player.name} взорвался и выбыл!`);
@@ -1917,8 +2246,9 @@ function drawCardForPlayer(player) {
     }
   }
   player.hand.push(drawn);
+  gameState.lastDrawnIndex = player.hand.length - 1;
   addLog(`${player.name} взял(а) карту из колоды.`);
-  endSingleTurn(true);
+  endSingleTurn();
 }
 
 async function insertExplodingDragon(position) {
@@ -1966,7 +2296,7 @@ async function insertExplodingDragon(position) {
   const clamped = Math.max(0, Math.min(gameState.deck.length, Number(position) || 0));
   gameState.deck.splice(clamped, 0, "exploding");
   addLog("Дракончик спрятан в колоду...");
-  endSingleTurn(true);
+  endSingleTurn();
 }
 
 function endSingleTurn() {
@@ -2025,6 +2355,7 @@ function initSavedNicknames() {
   if (onlineInput) onlineInput.addEventListener("input", () => localStorage.setItem(STORAGE_KEYS.onlineName, onlineInput.value));
 }
 initSavedNicknames();
+renderChat();
 
 function scheduleBotIfNeeded() {
   if (!gameState.active || gameState.mode !== "local") return;
