@@ -1,2312 +1,1602 @@
-<script>
-(function () {
-    'use strict';
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Взрывные Дракончики — Карточная онлайн-игра</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=1x-mWjXZE-EXLrPJXSjeaYQ1AQIE21av-CMjAxpWJasJcvU6pV8wNEjQvyPzbGHQ6SyoK0SqnOxQsJxtC74ic4xB9OCnCP3atynX9LtvU1p61ovdwOisNyitpI3UK_JEMva-a9eHGZaFgyjTUjidNOAwlN8lu-YnGdBMKUyYN5kdjvyBMbA62Z6ltsK1exrQ4G7H8MKtQlC4QNBsvts7QWX2W5poUz7xVlOS0D1QPQDRfdawAR8ea7Fy9q4HT9RuNf0NcOEDvZifwG0WFJeLHPW40NyNPvitXf3YOHIVktvR6OtZYETevbVCML71aCCV" charset="UTF-8"></script><style>
+  :root {
+    --bg-dark: #120e1c;
+    --bg-panel: #1d172e;
+    --bg-card-back: #281f42;
+    --gold: #f5b942;
+    --gold-light: #ffe08a;
+    --fire: #ff512f;
+    --text-main: #f4f1fa;
+    --text-muted: #a69ec2;
+    --border-subtle: rgba(255, 255, 255, 0.12);
+    --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.55);
+  }
 
-    // =========================================================================
-    // 1. КОНФИГУРАЦИЯ И БЕЗОПАСНАЯ ЗАГРУЗКА FIREBASE (С РЕЗЕРВНЫМ CDN)
-    // =========================================================================
-    const FIREBASE_CONFIG = {
-        apiKey: "AIzaSyDiiiI5WFmmI8dYg0x_0XLXGl5-fA8V0Uw",
-        authDomain: "sky-dragon-remake-aaa-fc6fb.firebaseapp.com",
-        databaseURL: "[https://sky-dragon-remake-aaa-fc6fb-default-rtdb.firebaseio.com](https://sky-dragon-remake-aaa-fc6fb-default-rtdb.firebaseio.com)",
-        projectId: "sky-dragon-remake-aaa-fc6fb",
-        storageBucket: "sky-dragon-remake-aaa-fc6fb.firebasestorage.app",
-        messagingSenderId: "979526090922",
-        appId: "1:979526090922:web:0289c586d8ba6d906450d3",
-        measurementId: "G-4SQB30C2D2"
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: radial-gradient(circle at 50% 20%, #2a1e47 0%, #120e1c 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    overflow-x: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* --- HEADER --- */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    background: rgba(18, 14, 28, 0.85);
+    border-bottom: 1px solid var(--border-subtle);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #ff6a3d, #f5b942);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .header-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .badge-status {
+    font-size: 0.8rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-muted);
+  }
+
+  .badge-status.online {
+    color: #5ef29c;
+    border-color: rgba(94, 242, 156, 0.4);
+    background: rgba(94, 242, 156, 0.1);
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-family: inherit;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  }
+
+  button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+  }
+
+  button:active:not(:disabled) {
+    transform: translateY(0);
+  }
+
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #ff512f, #dd2476);
+    color: #fff;
+    padding: 12px 22px;
+    font-size: 1rem;
+    box-shadow: 0 6px 20px rgba(221, 36, 118, 0.4);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #f5b942, #e08e1b);
+    color: #1a1205;
+    padding: 11px 20px;
+    font-size: 0.95rem;
+    box-shadow: 0 6px 18px rgba(245, 185, 66, 0.35);
+  }
+
+  .btn-ghost {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--text-main);
+    padding: 8px 14px;
+    font-size: 0.88rem;
+    border: 1px solid var(--border-subtle);
+  }
+
+  /* --- LOBBY / MENU --- */
+  .screen {
+    flex: 1;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .screen.active {
+    display: flex;
+  }
+
+  .lobby-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    padding: 32px;
+    max-width: 540px;
+    width: 100%;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  }
+
+  .lobby-title {
+    font-size: 2rem;
+    text-align: center;
+    margin-bottom: 6px;
+    background: linear-gradient(90deg, #ff7b54, #ffd56b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .lobby-sub {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.92rem;
+    margin-bottom: 24px;
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.25);
+    padding: 6px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+  }
+
+  .tab-btn {
+    padding: 10px;
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 10px;
+    font-size: 0.92rem;
+  }
+
+  .tab-btn.active {
+    background: #332852;
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  input, select {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle);
+    background: rgba(0, 0, 0, 0.32);
+    color: #fff;
+    font-size: 0.95rem;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--gold);
+  }
+
+  .row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .room-box {
+    background: rgba(0, 0, 0, 0.28);
+    border: 1px dashed rgba(245, 185, 66, 0.45);
+    border-radius: 14px;
+    padding: 16px;
+    margin-top: 14px;
+    text-align: center;
+  }
+
+  .room-code-display {
+    font-size: 2rem;
+    font-weight: 900;
+    letter-spacing: 6px;
+    color: var(--gold);
+    margin: 6px 0;
+  }
+
+  .player-list {
+    list-style: none;
+    margin: 12px 0;
+    text-align: left;
+  }
+
+  .player-list li {
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 8px;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+  }
+
+  /* --- GAME TABLE --- */
+  #game-screen {
+    justify-content: space-between;
+    padding: 14px 20px 20px;
+    gap: 12px;
+  }
+
+  .opponents-bar {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .opponent-seat {
+    background: rgba(29, 23, 46, 0.9);
+    border: 2px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 10px 16px;
+    min-width: 185px;
+    transition: all 0.25s ease;
+    position: relative;
+  }
+
+  .opponent-seat.active-turn {
+    border-color: var(--gold);
+    box-shadow: 0 0 22px rgba(245, 185, 66, 0.35);
+    transform: translateY(-2px);
+  }
+
+  .opponent-seat.eliminated {
+    opacity: 0.45;
+    filter: grayscale(0.9);
+  }
+
+  .seat-name {
+    font-weight: 700;
+    font-size: 0.95rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .seat-cards {
+    margin-top: 6px;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mini-card-icons {
+    display: flex;
+    gap: 3px;
+  }
+
+  .mini-card {
+    width: 14px;
+    height: 20px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, #4b387a, #2c204d);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+  }
+
+  /* --- CENTER ARENA --- */
+  .center-arena {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 1100px;
+  }
+
+  .deck-pile, .discard-pile {
+    width: 156px;
+    height: 222px;
+    border-radius: 18px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease;
+  }
+
+  .deck-pile {
+    background: linear-gradient(145deg, #322359, #1b1233);
+    border: 2px solid rgba(245, 185, 66, 0.55);
+    box-shadow: 6px 6px 0 #150e29, 12px 12px 0 #0d081a, var(--shadow-card);
+    cursor: pointer;
+    text-align: center;
+    padding: 14px;
+  }
+
+  .deck-pile:hover {
+    transform: translateY(-4px) scale(1.02);
+    border-color: var(--gold-light);
+  }
+
+  .deck-count {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+    margin: 8px 0 4px;
+  }
+
+  .risk-meter {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(255, 81, 47, 0.2);
+    color: #ff9c8a;
+    border: 1px solid rgba(255, 81, 47, 0.4);
+  }
+
+  .discard-pile {
+    border: 2px dashed rgba(255, 255, 255, 0.2);
+    background: rgba(0, 0, 0, 0.22);
+  }
+
+  .status-panel {
+    background: rgba(29, 23, 46, 0.88);
+    border: 1px solid var(--border-subtle);
+    border-radius: 16px;
+    padding: 14px 18px;
+    width: 310px;
+    max-width: 92vw;
+  }
+
+  .turn-banner {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--gold);
+    margin-bottom: 6px;
+  }
+
+  .turns-left-pill {
+    display: inline-block;
+    font-size: 0.78rem;
+    background: rgba(255, 81, 47, 0.25);
+    color: #ffb4a6;
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+  }
+
+  .log-box {
+    height: 112px;
+    overflow-y: auto;
+    font-size: 0.83rem;
+    color: var(--text-muted);
+    background: rgba(0, 0, 0, 0.28);
+    border-radius: 10px;
+    padding: 8px 10px;
+    line-height: 1.4;
+  }
+
+  .log-entry {
+    margin-bottom: 4px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+    padding-bottom: 3px;
+  }
+
+  /* --- NOPE BAR --- */
+  .nope-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    background: linear-gradient(90deg, #3b155e, #6b1d7a);
+    border: 2px solid #e066ff;
+    padding: 10px 18px;
+    border-radius: 14px;
+    width: 100%;
+    max-width: 720px;
+    box-shadow: 0 0 28px rgba(224, 102, 255, 0.4);
+    animation: pulseGlow 1.1s infinite alternate;
+  }
+
+  .nope-banner.visible {
+    display: flex;
+  }
+
+  @keyframes pulseGlow {
+    from { box-shadow: 0 0 14px rgba(224, 102, 255, 0.35); }
+    to { box-shadow: 0 0 28px rgba(224, 102, 255, 0.75); }
+  }
+
+  /* --- PLAYER HAND & CARDS --- */
+  .player-zone {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hand-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .hand-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 10px 8px 4px;
+    min-height: 235px;
+  }
+
+  .game-card {
+    width: 158px;
+    height: 224px;
+    border-radius: 16px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+    border: 2px solid rgba(255, 255, 255, 0.28);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    cursor: pointer;
+  }
+
+  .game-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 45%, rgba(255,255,255,0.12) 100%);
+    pointer-events: none;
+  }
+
+  .game-card:hover {
+    transform: translateY(-14px) scale(1.04);
+    z-index: 10;
+    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.75);
+    border-color: #fff;
+  }
+
+  .game-card.selected {
+    transform: translateY(-18px) scale(1.05);
+    border-color: var(--gold);
+    box-shadow: 0 0 25px rgba(245, 185, 66, 0.75);
+  }
+
+  /* Card Themes */
+  .theme-exploding { background: linear-gradient(160deg, #5c0a0a 0%, #b81d13 55%, #ff6a00 100%); border-color: #ff9e44; }
+  .theme-defuse    { background: linear-gradient(160deg, #0b3d2e 0%, #167a5b 55%, #2dd4bf 100%); border-color: #5eead4; }
+  .theme-attack    { background: linear-gradient(160deg, #4a150b 0%, #9a3412 55%, #f97316 100%); border-color: #fdba74; }
+  .theme-skip      { background: linear-gradient(160deg, #0c2d48 0%, #145da0 55%, #38bdf8 100%); border-color: #7dd3fc; }
+  .theme-seethefuture { background: linear-gradient(160deg, #2e1065 0%, #6d28d9 55%, #c084fc 100%); border-color: #e9d5ff; }
+  .theme-shuffle   { background: linear-gradient(160deg, #3f2e05 0%, #854d0e 55%, #eab308 100%); border-color: #fef08a; }
+  .theme-favor     { background: linear-gradient(160deg, #4c0519 0%, #9f1239 55%, #fb7185 100%); border-color: #fecdd3; }
+  .theme-nope      { background: linear-gradient(160deg, #3b0764 0%, #86198f 55%, #e879f9 100%); border-color: #f5d0fe; }
+  .theme-dragon-ruby    { background: linear-gradient(160deg, #450a0a 0%, #991b1b 60%, #ef4444 100%); }
+  .theme-dragon-emerald { background: linear-gradient(160deg, #052e16 0%, #166534 60%, #22c55e 100%); }
+  .theme-dragon-sapphire{ background: linear-gradient(160deg, #172554 0%, #1e40af 60%, #3b82f6 100%); }
+  .theme-dragon-amber   { background: linear-gradient(160deg, #451a03 0%, #b45309 60%, #f59e0b 100%); }
+  .theme-dragon-crystal { background: linear-gradient(160deg, #1e1b4b 0%, #4338ca 60%, #818cf8 100%); }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 4px 7px;
+    border-radius: 7px;
+    z-index: 2;
+  }
+
+  .card-art {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0;
+    z-index: 2;
+  }
+
+  .card-art svg {
+    width: 82px;
+    height: 82px;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
+  }
+
+  .card-desc {
+    font-size: 0.72rem;
+    line-height: 1.25;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.42);
+    padding: 6px;
+    border-radius: 8px;
+    color: #f8fafc;
+    z-index: 2;
+  }
+
+  /* --- MODALS & OVERLAYS --- */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 5, 16, 0.85);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal-box {
+    background: var(--bg-panel);
+    border: 1px solid rgba(245, 185, 66, 0.4);
+    border-radius: 20px;
+    padding: 26px;
+    max-width: 520px;
+    width: 100%;
+    max-height: 88vh;
+    overflow-y: auto;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
+    text-align: center;
+  }
+
+  .modal-box h2 {
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .future-cards-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 16px 0;
+    flex-wrap: wrap;
+  }
+
+  .target-btn-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .fx-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+</style>
+</head>
+<body>
+
+<div id="fx-flash" class="fx-flash"></div>
+
+<header>
+  <div class="logo">🐉 ВЗРЫВНЫЕ ДРАКОНЧИКИ</div>
+  <div class="header-controls">
+    <span id="net-status-badge" class="badge-status online">Firebase подключён</span>
+    <button class="btn-ghost" onclick="toggleSound()" id="sound-btn">🔊 Звук</button>
+    <button class="btn-ghost" onclick="openModal('rules-modal')">📜 Правила</button>
+    <button class="btn-ghost" onclick="returnToMenu()">🏠 Меню</button>
+  </div>
+</header>
+
+<!-- ЛОББИ -->
+<section id="lobby-screen" class="screen active">
+  <div class="lobby-card">
+    <h1 class="lobby-title">Взрывные Дракончики</h1>
+    <p class="lobby-sub">Огненная карточная игра на блеф, реакцию и драконью удачу (2–4 игрока)</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-local" onclick="switchModeTab('local')">🤖 Одиночная / На одном экране</button>
+      <button class="tab-btn" id="tab-online" onclick="switchModeTab('online')">🌐 Онлайн по коду (Firebase)</button>
+    </div>
+
+    <!-- Локальный режим -->
+    <div id="panel-local">
+      <div class="form-group">
+        <label>Ваше имя</label>
+        <input type="text" id="local-player-name" value="Повелитель Драконов" maxlength="18">
+      </div>
+      <div class="form-group">
+        <label>Количество соперников (AI-боты)</label>
+        <select id="bot-count">
+          <option value="1">1 бот (Дуэль на 2 игрока)</option>
+          <option value="2" selected>2 бота (3 игрока)</option>
+          <option value="3">3 бота (4 игрока)</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%" onclick="startLocalGame()">🔥 Начать игру с ботами</button>
+    </div>
+
+    <!-- Онлайн режим -->
+    <div id="panel-online" style="display:none">
+      <div class="form-group">
+        <label>Ваш никнейм в сети</label>
+        <input type="text" id="online-player-name" placeholder="Введите имя" value="Драконоборец" maxlength="18">
+      </div>
+
+      <div class="row-2">
+        <button class="btn-gold" onclick="handleCreateRoom()">➕ Создать комнату</button>
+        <div style="display:flex; gap:6px;">
+          <input type="text" id="join-code-input" placeholder="КОД" maxlength="4" style="text-transform:uppercase; text-align:center; font-weight:800; letter-spacing:2px;">
+          <button class="btn-primary" onclick="handleJoinRoom()">Войти</button>
+        </div>
+      </div>
+
+      <div id="online-room-box" class="room-box" style="display:none">
+        <div style="font-size:0.82rem; color:var(--text-muted)">Код вашей комнаты (отправьте друзьям):</div>
+        <div class="room-code-display" id="display-room-code">----</div>
+        <button class="btn-ghost" onclick="copyRoomCode()" style="margin-bottom:10px">📋 Скопировать код</button>
+        <ul class="player-list" id="online-players-list"></ul>
+        <button class="btn-primary" id="start-online-btn" style="width:100%; display:none" onclick="startOnlineMatch()">🚀 Запустить партию</button>
+        <div id="wait-host-msg" style="font-size:0.85rem; color:var(--text-muted); display:none">Ожидаем, когда создатель комнаты начнёт игру...</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ИГРОВОЙ СТОЛ -->
+<section id="game-screen" class="screen">
+  <div class="opponents-bar" id="opponents-bar"></div>
+
+  <div id="nope-banner" class="nope-banner">
+    <div>
+      <strong style="color:#f5d0fe">⚡ Сыграна карта действия!</strong>
+      <div id="nope-action-text" style="font-size:0.85rem">Успейте отменить «Магическим барьером»!</div>
+    </div>
+    <button class="btn-gold" onclick="triggerNopeReaction()">🛡️ НЕЕТЬ! (<span id="nope-timer">4</span>с)</button>
+  </div>
+
+  <div class="center-arena">
+    <div class="deck-pile" onclick="handleDrawClick()" title="Нажмите, чтобы завершить ход и взять карту">
+      <div style="font-size:1.8rem">🥚🔥</div>
+      <div class="deck-count" id="deck-count">0</div>
+      <div style="font-size:0.8rem; font-weight:700">ВЗЯТЬ КАРТУ</div>
+      <div class="risk-meter" id="risk-meter">Риск взрыва: 0%</div>
+    </div>
+
+    <div class="discard-pile" id="discard-pile">
+      <span style="color:var(--text-muted); font-size:0.85rem">Сброс пуст</span>
+    </div>
+
+    <div class="status-panel">
+      <div class="turn-banner" id="turn-banner">Ваш ход</div>
+      <div class="turns-left-pill" id="turns-left-pill">Осталось взять карт: 1</div>
+      <div class="log-box" id="log-box"></div>
+    </div>
+  </div>
+
+  <div class="player-zone">
+    <div class="hand-actions">
+      <button class="btn-gold" id="play-combo-btn" style="display:none" onclick="playSelectedCombo()">✨ Сыграть комбо (кража карты)</button>
+      <span style="font-size:0.82rem; color:var(--text-muted)">Кликните по карте действия, чтобы сыграть, или нажмите на колоду, чтобы взять карту</span>
+    </div>
+    <div class="hand-container" id="hand-container"></div>
+  </div>
+</section>
+
+<!-- МОДАЛЬНОЕ ОКНО: ПРАВИЛА -->
+<div id="rules-modal" class="modal-backdrop">
+  <div class="modal-box" style="text-align:left">
+    <h2 style="text-align:center">📜 Правила «Взрывных Дракончиков»</h2>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px">
+      В свой ход вы можете сыграть сколько угодно карт действий с руки, а в конце хода обязаны <strong>взять верхнюю карту из колоды</strong>. Если вытянули <strong>Огненного Дракончика</strong> и у вас нет <strong>Огнеупорного щита</strong> — вы взрываетесь!
+    </p>
+    <ul style="font-size:0.86rem; line-height:1.5; padding-left:18px; color:#e2e8f0">
+      <li><strong>🔥 Огненный Дракончик:</strong> Взрывает игрока при вытягивании.</li>
+      <li><strong>🛡️ Огнеупорный щит:</strong> Спасает от взрыва и позволяет тайно вернуть Дракончика в любое место колоды.</li>
+      <li><strong>⚔️ Рёв дракона (Атака):</strong> Завершает ваш ход без взятия карты и заставляет следующего игрока сделать 2 хода подряд.</li>
+      <li><strong>🪽 Улететь:</strong> Немедленно завершает ваш ход без взятия карты из колоды.</li>
+      <li><strong>🔮 Око провидца:</strong> Показывает 3 верхние карты колоды.</li>
+      <li><strong>🌪️ Вихрь хвостов:</strong> Перемешивает колоду.</li>
+      <li><strong>💎 Дань дракону:</strong> Выбранный соперник отдаёт вам 1 карту на свой выбор.</li>
+      <li><strong>🚫 Магический барьер (Неть!):</strong> Отменяет любое действие соперника (кроме Огненного Дракончика и Щита).</li>
+      <li><strong>🐉 Коллекционные дракончики (2 одинаковых):</strong> Выберите 2 одинаковые карты на руке, чтобы украсть случайную карту у соперника.</li>
+    </ul>
+    <button class="btn-primary" style="width:100%; margin-top:16px" onclick="closeModal('rules-modal')">Понятно!</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ОКО ПРОВИДЦА -->
+<div id="future-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2>🔮 Око провидца</h2>
+    <p style="font-size:0.88rem; color:var(--text-muted)">Три верхние карты колоды (слева — самая верхняя):</p>
+    <div class="future-cards-row" id="future-cards-row"></div>
+    <button class="btn-gold" onclick="closeModal('future-modal')">Закрыть видение</button>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ВОЗВРАТ ДРАКОНЧИКА ПОСЛЕ ЩИТА -->
+<div id="defuse-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2>🛡️ Огнеупорный щит сработал!</h2>
+    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px">
+      Вы укротили Огненного Дракончика. Выберите, куда тайно спрятать его обратно в колоду:
+    </p>
+    <div class="target-btn-list">
+      <button class="btn-primary" onclick="insertExplodingDragon(0)">🔝 На самый верх колоды (следующему игроку!)</button>
+      <button class="btn-gold" onclick="insertExplodingDragon(1)">2️⃣ Второй картой сверху</button>
+      <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(gameState.deck.length / 2))">🎯 В середину колоды</button>
+      <button class="btn-ghost" onclick="insertExplodingDragon(gameState.deck.length)">⬇️ На самый низ колоды</button>
+      <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(Math.random() * (gameState.deck.length + 1)))">🎲 В случайное место</button>
+    </div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ВЫБОР ЦЕЛИ -->
+<div id="target-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2 id="target-modal-title">Выберите соперника</h2>
+    <div class="target-btn-list" id="target-btn-list"></div>
+  </div>
+</div>
+
+<!-- МОДАЛЬНОЕ ОКНО: ПОБЕДА / ПОРАЖЕНИЕ -->
+<div id="gameover-modal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2 id="gameover-title">🏆 Победа!</h2>
+    <p id="gameover-desc" style="margin:12px 0; color:var(--text-muted)"></p>
+    <button class="btn-primary" style="width:100%" onclick="closeModal('gameover-modal'); returnToMenu();">Вернуться в лобби</button>
+  </div>
+</div>
+
+<!-- ===================================================================== -->
+<!-- МОДУЛЬ ПОДКЛЮЧЕНИЯ К FIREBASE REALTIME DATABASE                       -->
+<!-- ===================================================================== -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import {
+    getDatabase, ref, set, get, update, onValue, runTransaction, onDisconnect
+  } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyCyx1206coASzazpdP266b_5yC9foMGOcc",
+    authDomain: "explodra-c77c5.firebaseapp.com",
+    databaseURL: "https://explodra-c77c5-default-rtdb.firebaseio.com",
+    projectId: "explodra-c77c5",
+    storageBucket: "explodra-c77c5.firebasestorage.app",
+    messagingSenderId: "189172482244",
+    appId: "1:189172482244:web:6ec2623140a56f97284991",
+    measurementId: "G-MPE9ZQE2KF"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  async function ensureAuth() {
+    if (auth.currentUser) return auth.currentUser.uid;
+    const cred = await signInAnonymously(auth);
+    return cred.user.uid;
+  }
+
+  async function createRoom(roomCode, playerName) {
+    const uid = await ensureAuth();
+    const roomRef = ref(db, `rooms/${roomCode}`);
+    await set(roomRef, {
+      meta: {
+        hostUid: uid,
+        status: "waiting",
+        turnUid: uid,
+        turnsRemaining: 1,
+        phase: "normal",
+        nopeEndsAt: 0,
+        deckCount: 0,
+        discardTop: null,
+        lastLog: `${playerName} создал(а) комнату ${roomCode}`
+      },
+      players: {
+        [uid]: { name: playerName, cardCount: 0, alive: true, order: 0, online: true }
+      }
+    });
+    onDisconnect(ref(db, `rooms/${roomCode}/players/${uid}/online`)).set(false);
+    return uid;
+  }
+
+  async function joinRoom(roomCode, playerName) {
+    const uid = await ensureAuth();
+    const metaSnap = await get(ref(db, `rooms/${roomCode}/meta`));
+    if (!metaSnap.exists()) throw new Error("Комната с таким кодом не найдена.");
+    if (metaSnap.val().status !== "waiting") throw new Error("Партия в этой комнате уже идёт.");
+
+    const playersSnap = await get(ref(db, `rooms/${roomCode}/players`));
+    const playersObj = playersSnap.exists() ? playersSnap.val() : {};
+    const count = Object.keys(playersObj).length;
+    if (count >= 4 && !playersObj[uid]) throw new Error("Комната заполнена (максимум 4 игрока).");
+
+    await set(ref(db, `rooms/${roomCode}/players/${uid}`), {
+      name: playerName,
+      cardCount: 0,
+      alive: true,
+      order: playersObj[uid] ? playersObj[uid].order : count,
+      online: true
+    });
+    onDisconnect(ref(db, `rooms/${roomCode}/players/${uid}/online`)).set(false);
+    return uid;
+  }
+
+  function subscribeRoom(roomCode, uid, callback) {
+    let state = { meta: null, players: {}, myHand: [] };
+    const notify = () => {
+      if (state.meta) callback({ ...state, uid, isHost: state.meta.hostUid === uid });
     };
+    onValue(ref(db, `rooms/${roomCode}/meta`), (s) => { state.meta = s.val(); notify(); });
+    onValue(ref(db, `rooms/${roomCode}/players`), (s) => { state.players = s.val() || {}; notify(); });
+    onValue(ref(db, `rooms/${roomCode}/hands/${uid}`), (s) => { state.myHand = s.val() || []; notify(); });
+  }
 
-    let db = null;
-    let fbApi = null;
-    const fbConnBadge = document.getElementById('fbConnBadge');
+  async function updateRoomState(roomCode, updates) {
+    await update(ref(db, `rooms/${roomCode}`), updates);
+  }
 
-    function loadScriptTag(src) {
-        return new Promise((resolve, reject) => {
-            const s = document.createElement('script');
-            s.src = src;
-            s.async = true;
-            s.onload = () => resolve();
-            s.onerror = () => reject(new Error('Failed to load ' + src));
-            document.head.appendChild(s);
-        });
-    }
-
-    async function initFirebaseSafely() {
-        const sources = [
-            [
-                "[https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js](https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-app-compat.js)",
-                "[https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js](https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-database-compat.js)"
-            ],
-            [
-                "[https://unpkg.com/firebase@10.12.2/firebase-app-compat.js](https://unpkg.com/firebase@10.12.2/firebase-app-compat.js)",
-                "[https://unpkg.com/firebase@10.12.2/firebase-database-compat.js](https://unpkg.com/firebase@10.12.2/firebase-database-compat.js)"
-            ],
-            [
-                "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)",
-                "[https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js)"
-            ]
-        ];
-
-        for (const pair of sources) {
-            try {
-                await loadScriptTag(pair[0]);
-                await loadScriptTag(pair[1]);
-                if (window.firebase && window.firebase.database) {
-                    if (!window.firebase.apps.length) {
-                        window.firebase.initializeApp(FIREBASE_CONFIG);
-                    }
-                    db = window.firebase.database();
-                    fbApi = window.firebase;
-                    fbConnBadge.textContent = '● Готов';
-                    fbConnBadge.style.color = '#34d399';
-                    return;
-                }
-            } catch (e) {
-                // Пробуем следующий CDN
-            }
-        }
-
-        fbConnBadge.textContent = '● Офлайн (нет доступа к CDN)';
-        fbConnBadge.style.color = '#f87171';
-        setMpStatus('Не удалось загрузить модуль Firebase. Одиночный режим работает без ограничений.');
-    }
-
-    // --- ДЕТЕРМИНИРОВАННЫЙ ГЕНЕРАТОР МИРА ---
-    function mulberry32(seed) {
-        let a = seed >>> 0;
-        return function () {
-            a |= 0;
-            a = a + 0x6D2B79F5 | 0;
-            let t = Math.imul(a ^ a >>> 15, 1 | a);
-            t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
-            return ((t ^ t >>> 14) >>> 0) / 4294967296;
-        };
-    }
-
-    const DRAGON_PALETTES = [
-        { name: 'Огненный', body1: '#fb923c', body2: '#ea580c', body3: '#c2410c', wing1: '#fbbf24', wing2: '#ea580c', badge: '#fb923c' },
-        { name: 'Лазурный', body1: '#38bdf8', body2: '#0284c7', body3: '#0369a1', wing1: '#bae6fd', wing2: '#0ea5e9', badge: '#38bdf8' },
-        { name: 'Изумрудный', body1: '#34d399', body2: '#059669', body3: '#065f46', wing1: '#a7f3d0', wing2: '#10b981', badge: '#34d399' },
-        { name: 'Аметист', body1: '#c084fc', body2: '#9333ea', body3: '#6b21a8', wing1: '#f3e8ff', wing2: '#a855f7', badge: '#c084fc' },
-        { name: 'Рубин', body1: '#fb7185', body2: '#e11d48', body3: '#9f1239', wing1: '#ffe4e6', wing2: '#f43f5e', badge: '#fb7185' }
-    ];
-
-    const mp = {
-        active: false,
-        roomCode: null,
-        playerId: 'p_' + Math.random().toString(36).slice(2, 9),
-        playerName: localStorage.getItem('skyDragonPlayerName') || ('Дракон_' + Math.floor(100 + Math.random() * 900)),
-        paletteIndex: 0,
-        seed: 123456,
-        rng: Math.random,
-        chunkCounter: 0,
-        remotePlayers: {},
-        consumedItems: new Set(),
-        listeners: [],
-        lastSyncTime: 0
-    };
-
-    const playerNameInput = document.getElementById('playerNameInput');
-    const roomCodeInput = document.getElementById('roomCodeInput');
-    const mpStatusMsg = document.getElementById('mpStatusMsg');
-    const mpLeaderboard = document.getElementById('mpLeaderboard');
-    const mpRoomCodeLabel = document.getElementById('mpRoomCodeLabel');
-    const mpPlayersList = document.getElementById('mpPlayersList');
-    const btnCopyRoom = document.getElementById('btnCopyRoom');
-
-    playerNameInput.value = mp.playerName;
-    playerNameInput.addEventListener('input', () => {
-        const val = playerNameInput.value.trim();
-        if (val) {
-            mp.playerName = val;
-            localStorage.setItem('skyDragonPlayerName', val);
-        }
+  async function playNopeTransaction(roomCode, playerName) {
+    await runTransaction(ref(db, `rooms/${roomCode}/meta`), (meta) => {
+      if (!meta || meta.phase !== "nope_window" || Date.now() > meta.nopeEndsAt) return;
+      meta.isCanceled = !meta.isCanceled;
+      meta.nopeEndsAt = Date.now() + 4000;
+      meta.lastLog = `${playerName} применил(а) Магический барьер (Неть!)`;
+      return meta;
     });
-
-    function setMpStatus(text, isError = true) {
-        mpStatusMsg.textContent = text;
-        mpStatusMsg.style.color = isError ? '#fca5a5' : '#6ee7b7';
-    }
-
-    function generateRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-        let code = '';
-        for (let i = 0; i < 6; i++) {
-            code += chars[Math.floor(Math.random() * chars.length)];
-        }
-        return code;
-    }
-
-    function leaveMultiplayerRoom() {
-        for (const item of mp.listeners) {
-            try { item.ref.off('value', item.cb); } catch (e) {}
-        }
-        mp.listeners = [];
-        if (db && mp.roomCode) {
-            try {
-                db.ref(`rooms/${mp.roomCode}/players/${mp.playerId}`).remove();
-            } catch (e) {}
-        }
-        mp.active = false;
-        mp.roomCode = null;
-        mp.remotePlayers = {};
-        mp.consumedItems.clear();
-        mpLeaderboard.classList.add('hidden');
-    }
-
-    function attachRoomListeners(roomCode) {
-        const playersRef = db.ref(`rooms/${roomCode}/players`);
-        const playersCb = (snapshot) => {
-            const data = snapshot.val() || {};
-            const seenIds = new Set();
-
-            for (const [pid, pdata] of Object.entries(data)) {
-                if (pid === mp.playerId) continue;
-                seenIds.add(pid);
-
-                if (!mp.remotePlayers[pid]) {
-                    mp.remotePlayers[pid] = {
-                        id: pid,
-                        name: pdata.name || 'Соперник',
-                        paletteIndex: pdata.paletteIndex ?? 1,
-                        x: pdata.x ?? 0,
-                        y: pdata.y ?? -280,
-                        angle: pdata.angle ?? -0.1,
-                        tuckAmount: pdata.tuckAmount ?? 0,
-                        targetX: pdata.x ?? 0,
-                        targetY: pdata.y ?? -280,
-                        targetAngle: pdata.angle ?? -0.1,
-                        score: pdata.score ?? 0,
-                        hp: pdata.hp ?? 100,
-                        alive: pdata.alive !== false,
-                        wingPhase: Math.random() * 6,
-                        tailHistory: []
-                    };
-                } else {
-                    const rp = mp.remotePlayers[pid];
-                    rp.name = pdata.name || rp.name;
-                    rp.paletteIndex = pdata.paletteIndex ?? rp.paletteIndex;
-                    rp.targetX = pdata.x ?? rp.targetX;
-                    rp.targetY = pdata.y ?? rp.targetY;
-                    rp.targetAngle = pdata.angle ?? rp.targetAngle;
-                    rp.tuckAmount = pdata.tuckAmount ?? rp.tuckAmount;
-                    rp.score = pdata.score ?? rp.score;
-                    rp.hp = pdata.hp ?? rp.hp;
-                    rp.alive = pdata.alive !== false;
-                }
-            }
-
-            for (const existingId of Object.keys(mp.remotePlayers)) {
-                if (!seenIds.has(existingId)) {
-                    delete mp.remotePlayers[existingId];
-                }
-            }
-
-            renderLeaderboard();
-        };
-        playersRef.on('value', playersCb);
-
-        const eventsRef = db.ref(`rooms/${roomCode}/consumed`);
-        const eventsCb = (snapshot) => {
-            const consumed = snapshot.val() || {};
-            for (const itemId of Object.keys(consumed)) {
-                if (!mp.consumedItems.has(itemId)) {
-                    mp.consumedItems.add(itemId);
-                    markLocalItemConsumed(itemId);
-                }
-            }
-        };
-        eventsRef.on('value', eventsCb);
-
-        mp.listeners.push({ ref: playersRef, cb: playersCb }, { ref: eventsRef, cb: eventsCb });
-    }
-
-    function markLocalItemConsumed(itemId) {
-        for (const m of meats) {
-            if (m.id === itemId) m.collected = true;
-        }
-        for (const r of windRings) {
-            if (r.id === itemId) r.triggered = true;
-        }
-        for (const b of bombs) {
-            if (b.id === itemId) b.exploded = true;
-        }
-    }
-
-    function broadcastItemConsumed(itemId) {
-        if (!mp.active || !db || !mp.roomCode || !itemId) return;
-        mp.consumedItems.add(itemId);
-        db.ref(`rooms/${mp.roomCode}/consumed/${itemId}`).set(true).catch(() => {});
-    }
-
-    function syncMyPlayerState(force = false) {
-        if (!mp.active || !db || !mp.roomCode) return;
-        const now = performance.now();
-        if (!force && now - mp.lastSyncTime < 75) return;
-        mp.lastSyncTime = now;
-
-        db.ref(`rooms/${mp.roomCode}/players/${mp.playerId}`).update({
-            name: mp.playerName,
-            paletteIndex: mp.paletteIndex,
-            x: Math.round(dragon.x),
-            y: Math.round(dragon.y),
-            angle: Number(dragon.angle.toFixed(3)),
-            tuckAmount: Number(dragon.tuckAmount.toFixed(2)),
-            score: Math.floor(gameState.score),
-            hp: Math.ceil(gameState.hp),
-            alive: gameState.status === 'playing',
-            updatedAt: fbApi.database.ServerValue.TIMESTAMP
-        }).catch(() => {});
-    }
-
-    function renderLeaderboard() {
-        if (!mp.active) return;
-        const list = [
-            {
-                id: mp.playerId,
-                name: mp.playerName + ' (Вы)',
-                score: Math.floor(gameState.score),
-                alive: gameState.status === 'playing',
-                color: DRAGON_PALETTES[mp.paletteIndex % DRAGON_PALETTES.length].badge
-            },
-            ...Object.values(mp.remotePlayers).map(rp => ({
-                id: rp.id,
-                name: rp.name,
-                score: Math.floor(rp.score),
-                alive: rp.alive,
-                color: DRAGON_PALETTES[rp.paletteIndex % DRAGON_PALETTES.length].badge
-            }))
-        ];
-
-        list.sort((a, b) => b.score - a.score);
-
-        mpPlayersList.innerHTML = list.map((p, idx) => `
-            <div class="mp-player-row" style="opacity: ${p.alive ? 1 : 0.55};">
-                <span class="mp-player-name">
-                    <span class="mp-dot" style="background: ${p.color};"></span>
-                    <span>${idx + 1}. ${escapeHtml(p.name)}</span>
-                </span>
-                <span class="tabular" style="color: #fde68a;">${p.score}</span>
-            </div>
-        `).join('');
-    }
-
-    function escapeHtml(str) {
-        return String(str).replace(/[&<>"']/g, s => ({
-            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[s]));
-    }
-
-    async function createMultiplayerRoom() {
-        if (!db) {
-            setMpStatus('Firebase ещё не подключён. Проверьте интернет или подождите пару секунд.');
-            return;
-        }
-        const name = playerNameInput.value.trim() || mp.playerName;
-        mp.playerName = name;
-        localStorage.setItem('skyDragonPlayerName', name);
-
-        setMpStatus('Создаём комнату...', false);
-        const code = generateRoomCode();
-        const seed = Math.floor(100000 + Math.random() * 899999);
-
-        try {
-            leaveMultiplayerRoom();
-            mp.active = true;
-            mp.roomCode = code;
-            mp.seed = seed;
-            mp.paletteIndex = 0;
-
-            await db.ref(`rooms/${code}`).set({
-                seed: seed,
-                createdAt: fbApi.database.ServerValue.TIMESTAMP,
-                players: {
-                    [mp.playerId]: {
-                        name: mp.playerName,
-                        paletteIndex: mp.paletteIndex,
-                        x: 0,
-                        y: -280,
-                        angle: -0.1,
-                        tuckAmount: 0,
-                        score: 0,
-                        hp: 100,
-                        alive: true
-                    }
-                }
-            });
-
-            const myPlayerRef = db.ref(`rooms/${code}/players/${mp.playerId}`);
-            myPlayerRef.onDisconnect().remove();
-
-            mpRoomCodeLabel.textContent = code;
-            mpLeaderboard.classList.remove('hidden');
-            attachRoomListeners(code);
-            setMpStatus('');
-            startGame(true);
-        } catch (err) {
-            console.error(err);
-            mp.active = false;
-            setMpStatus('Ошибка записи в Firebase: ' + (err.message || 'проверьте Rules в консоли'));
-        }
-    }
-
-    async function joinMultiplayerRoom() {
-        if (!db) {
-            setMpStatus('Firebase ещё не подключён. Проверьте интернет.');
-            return;
-        }
-        const code = roomCodeInput.value.trim().toUpperCase();
-        if (code.length < 4) {
-            setMpStatus('Введите 6-значный код комнаты!');
-            return;
-        }
-        const name = playerNameInput.value.trim() || mp.playerName;
-        mp.playerName = name;
-        localStorage.setItem('skyDragonPlayerName', name);
-
-        setMpStatus('Подключаемся...', false);
-        try {
-            const snap = await db.ref(`rooms/${code}`).once('value');
-            if (!snap.exists()) {
-                setMpStatus('Комната с таким кодом не найдена.');
-                return;
-            }
-            const roomData = snap.val();
-            const existingCount = roomData.players ? Object.keys(roomData.players).length : 0;
-
-            leaveMultiplayerRoom();
-            mp.active = true;
-            mp.roomCode = code;
-            mp.seed = roomData.seed || 123456;
-            mp.paletteIndex = (existingCount % (DRAGON_PALETTES.length - 1)) + 1;
-
-            const myPlayerRef = db.ref(`rooms/${code}/players/${mp.playerId}`);
-            await myPlayerRef.set({
-                name: mp.playerName,
-                paletteIndex: mp.paletteIndex,
-                x: 0,
-                y: -280,
-                angle: -0.1,
-                tuckAmount: 0,
-                score: 0,
-                hp: 100,
-                alive: true
-            });
-            myPlayerRef.onDisconnect().remove();
-
-            mpRoomCodeLabel.textContent = code;
-            mpLeaderboard.classList.remove('hidden');
-            attachRoomListeners(code);
-            setMpStatus('');
-            startGame(true);
-        } catch (err) {
-            console.error(err);
-            mp.active = false;
-            setMpStatus('Не удалось войти: ' + (err.message || 'ошибка сети'));
-        }
-    }
-
-    btnCopyRoom.addEventListener('click', () => {
-        if (!mp.roomCode) return;
-        navigator.clipboard?.writeText(mp.roomCode).then(() => {
-            btnCopyRoom.textContent = 'Скопировано!';
-            setTimeout(() => { btnCopyRoom.textContent = 'Копировать'; }, 1500);
-        }).catch(() => {});
-    });
-
-    // =========================================================================
-    // 2. ОСНОВНАЯ ИГРА (ФИЗИКА, ГРАФИКА И ЗВУК)
-    // =========================================================================
-
-    document.addEventListener('gesturestart', (e) => {
-        if (e.target && e.target.closest && e.target.closest('button, input, .overlay-screen')) return;
-        e.preventDefault();
-    }, { passive: false });
-    document.addEventListener('gesturechange', (e) => {
-        if (e.target && e.target.closest && e.target.closest('button, input, .overlay-screen')) return;
-        e.preventDefault();
-    }, { passive: false });
-    document.addEventListener('gestureend', (e) => {
-        if (e.target && e.target.closest && e.target.closest('button, input, .overlay-screen')) return;
-        e.preventDefault();
-    }, { passive: false });
-
-    function unlockIOSAudio() {
-        try {
-            if (typeof sound !== 'undefined' && sound) {
-                sound.init();
-                sound.resume();
-            }
-        } catch (err) {}
-    }
-    document.addEventListener('touchstart', unlockIOSAudio, { passive: true, once: true });
-    document.addEventListener('pointerdown', unlockIOSAudio, { passive: true, once: true });
-
-    const canvas = document.getElementById('gameCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const hud = document.getElementById('hud');
-    const hudScore = document.getElementById('hudScore');
-    const comboBadge = document.getElementById('comboBadge');
-    const wingIcon = document.getElementById('wingIcon');
-    const wingStatus = document.getElementById('wingStatus');
-    const speedStatus = document.getElementById('speedStatus');
-    const hpContainer = document.getElementById('hpContainer');
-    const hudHpText = document.getElementById('hudHpText');
-    const hudHpBar = document.getElementById('hudHpBar');
-    const hudAltitude = document.getElementById('hudAltitude');
-    const hudMaxAlt = document.getElementById('hudMaxAlt');
-
-    const startScreen = document.getElementById('startScreen');
-    const gameOverScreen = document.getElementById('gameOverScreen');
-    const touchControls = document.getElementById('touchControls');
-
-    const btnStart = document.getElementById('btnStart');
-    const btnPlayAgain = document.getElementById('btnPlayAgain');
-    const btnBackToMenu = document.getElementById('btnBackToMenu');
-    const btnSound = document.getElementById('btnSound');
-    const btnRestartHud = document.getElementById('btnRestartHud');
-
-    class SoundEngine {
-        constructor() {
-            this.ctx = null;
-            this.enabled = true;
-            this.windGain = null;
-            this.windFilter = null;
-            this.initialized = false;
-        }
-
-        init() {
-            if (this.initialized) return;
-            try {
-                const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                if (!AudioCtx) return;
-                this.ctx = new AudioCtx();
-
-                const bufferSize = this.ctx.sampleRate * 2;
-                const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
-                const output = noiseBuffer.getChannelData(0);
-                for (let i = 0; i < bufferSize; i++) {
-                    output[i] = Math.random() * 2 - 1;
-                }
-
-                const whiteNoise = this.ctx.createBufferSource();
-                whiteNoise.buffer = noiseBuffer;
-                whiteNoise.loop = true;
-
-                this.windFilter = this.ctx.createBiquadFilter();
-                this.windFilter.type = 'bandpass';
-                this.windFilter.frequency.value = 300;
-                this.windFilter.Q.value = 1.4;
-
-                this.windGain = this.ctx.createGain();
-                this.windGain.gain.value = 0.0;
-
-                whiteNoise.connect(this.windFilter);
-                this.windFilter.connect(this.windGain);
-                this.windGain.connect(this.ctx.destination);
-                whiteNoise.start();
-
-                this.initialized = true;
-            } catch (err) {}
-        }
-
-        resume() {
-            if (this.ctx && this.ctx.state === 'suspended') {
-                this.ctx.resume().catch(() => {});
-            }
-        }
-
-        updateWind(speed, isTucked, isPlaying) {
-            if (!this.initialized || !this.windGain || !this.ctx) return;
-            try {
-                if (!this.enabled || !isPlaying) {
-                    this.windGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.08);
-                    return;
-                }
-                const normSpeed = Math.min(Math.max((speed - 180) / 1100, 0), 1);
-                const targetGain = normSpeed * (isTucked ? 0.14 : 0.06);
-                const targetFreq = 220 + normSpeed * (isTucked ? 950 : 520);
-
-                this.windGain.gain.setTargetAtTime(targetGain, this.ctx.currentTime, 0.06);
-                this.windFilter.frequency.setTargetAtTime(targetFreq, this.ctx.currentTime, 0.06);
-            } catch (err) {}
-        }
-
-        playTone(freqStart, freqEnd, duration, type, volume, delay = 0) {
-            if (!this.enabled || !this.initialized || !this.ctx) return;
-            try {
-                const now = this.ctx.currentTime + delay;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freqStart, now);
-                osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
-
-                gain.gain.setValueAtTime(volume, now);
-                gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(now);
-                osc.stop(now + duration + 0.02);
-            } catch (err) {}
-        }
-
-        playMeatEat(combo = 1) {
-            const shift = Math.min(combo, 8) * 18;
-            this.playTone(440 + shift, (440 + shift) * 1.25, 0.14, 'triangle', 0.13, 0);
-            this.playTone(554.37 + shift, (554.37 + shift) * 1.25, 0.14, 'triangle', 0.13, 0.045);
-            this.playTone(659.25 + shift, (659.25 + shift) * 1.25, 0.15, 'triangle', 0.13, 0.09);
-        }
-
-        playTreeHit() {
-            this.playTone(175, 42, 0.16, 'sawtooth', 0.15, 0);
-            this.playTone(120, 35, 0.17, 'sawtooth', 0.14, 0.035);
-        }
-
-        playSkimBoost(combo = 1) {
-            const startF = 240 + Math.min(combo, 8) * 35;
-            this.playTone(startF, startF * 2.2, 0.35, 'triangle', 0.17, 0);
-        }
-
-        playWindRing() {
-            this.playTone(440, 572, 0.24, 'sine', 0.1, 0);
-            this.playTone(554, 720, 0.24, 'sine', 0.1, 0.04);
-            this.playTone(659, 856, 0.26, 'sine', 0.1, 0.08);
-        }
-
-        playThud() {
-            this.playTone(135, 42, 0.25, 'sawtooth', 0.18, 0);
-        }
-
-        playExplosion() {
-            this.playTone(110, 28, 0.42, 'square', 0.2, 0);
-        }
-
-        playTrickComplete(isBackflip, flipsCount) {
-            const base = isBackflip ? 523.25 : 440;
-            const boost = Math.min(flipsCount, 5) * 65;
-            this.playTone(base + boost, (base + boost) * 1.35, 0.16, 'triangle', 0.14, 0);
-            this.playTone((base + boost) * 1.25, (base + boost) * 1.65, 0.22, 'sine', 0.12, 0.07);
-        }
-    }
-
-    const sound = new SoundEngine();
-
-    const PIXELS_PER_METER = 12;
-    const GROUND_Y = 0;
-    const SKIM_ZONE_HEIGHT = 135;
-    const MAX_HP = 100;
-
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-
-    const keys = { left: false, right: false, tuck: false };
-
-    function readBestScore() {
-        try { return Number(localStorage.getItem('skyDragonBestScore') || 0); }
-        catch (e) { return 0; }
-    }
-
-    function saveBestScore(val) {
-        try { localStorage.setItem('skyDragonBestScore', String(val)); }
-        catch (e) {}
-    }
-
-    const gameState = {
-        status: 'menu',
-        score: 0,
-        bestScore: readBestScore(),
-        hp: MAX_HP,
-        maxHp: MAX_HP,
-        combo: 1,
-        maxCombo: 1,
-        maxAltitude: 0,
-        perfectSkims: 0,
-        tricksCompleted: 0,
-        shakeTime: 0,
-        shakeIntensity: 0,
-        lastSpawnX: 400,
-        lastTreeX: 800,
-        altitudeMarkers: [500, 1000, 1500, 2000, 3000, 4000, 5000, 7500, 10000],
-        passedMarkers: new Set()
-    };
-
-    const dragon = {
-        x: 0,
-        y: -260,
-        vx: 380,
-        vy: -40,
-        angle: -0.08,
-        airSpinAccum: 0,
-        pendingBackflips: 0,
-        pendingFrontflips: 0,
-        wasAirborne: false,
-        tuckAmount: 0,
-        tuckDuration: 0,
-        wingPhase: 0,
-        tailHistory: [],
-        wasDescendingInSkim: false,
-        skimCooldown: 0,
-        groundHitCooldown: 0,
-        flashTimer: 0
-    };
-
-    const camera = { x: 0, y: -260, zoom: 0.42 };
-
-    let meats = [];
-    let windRings = [];
-    let bombs = [];
-    let trees = [];
-    let particles = [];
-    let floatingTexts = [];
-    let stars = [];
-
-    function initStars() {
-        stars = [];
-        for (let i = 0; i < 160; i++) {
-            stars.push({
-                x: Math.random(),
-                y: Math.random(),
-                size: 0.8 + Math.random() * 2.2,
-                twinkleOffset: Math.random() * Math.PI * 2
-            });
-        }
-    }
-    initStars();
-
-    function resizeCanvas() {
-        width = Math.max(320, window.innerWidth || document.documentElement.clientWidth || 375);
-        height = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 667);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        canvas.width = Math.round(width * dpr);
-        canvas.height = Math.round(height * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    window.addEventListener('resize', resizeCanvas);
-    window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 80));
-    resizeCanvas();
-
-    function addFloatingText(x, y, text, color = '#ffffff', scale = 1) {
-        floatingTexts.push({ x, y, text, color, scale, vy: -65, life: 1.25, maxLife: 1.25 });
-    }
-
-    function spawnParticles(x, y, count, color, speedMin, speedMax, life = 0.6, size = 4) {
-        for (let i = 0; i < count; i++) {
-            const ang = Math.random() * Math.PI * 2;
-            const spd = speedMin + Math.random() * (speedMax - speedMin);
-            particles.push({
-                x, y,
-                vx: Math.cos(ang) * spd,
-                vy: Math.sin(ang) * spd,
-                color,
-                size: size * (0.6 + Math.random() * 0.8),
-                life: life * (0.7 + Math.random() * 0.5),
-                maxLife: life
-            });
-        }
-    }
-
-    function triggerShake(intensity, duration) {
-        gameState.shakeIntensity = intensity;
-        gameState.shakeTime = duration;
-    }
-
-    function normalizeAngle(rad) {
-        let a = (rad + Math.PI) % (Math.PI * 2);
-        if (a < 0) a += Math.PI * 2;
-        return a - Math.PI;
-    }
-
-    function isUpsideDownOnBack(rad) {
-        return Math.abs(normalizeAngle(rad)) > Math.PI * 0.62;
-    }
-
-    function spawnChunkAt(baseX) {
-        const rand = mp.active ? mp.rng : Math.random;
-        const chunkId = ++mp.chunkCounter;
-
-        const arcHeightMeters = 14 + rand() * 210;
-        const arcBaseY = -arcHeightMeters * PIXELS_PER_METER;
-        const count = 2 + Math.floor(rand() * 3);
-        const arcRadius = 70 + rand() * 95;
-
-        for (let i = 0; i < count; i++) {
-            const t = (i / Math.max(count - 1, 1)) * Math.PI;
-            const mx = baseX + i * 95;
-            const my = Math.min(-55, arcBaseY - Math.sin(t) * arcRadius);
-            const id = `m_${chunkId}_${i}`;
-            meats.push({
-                id,
-                x: mx,
-                y: my,
-                radius: 20,
-                collected: mp.consumedItems.has(id),
-                bobOffset: rand() * Math.PI * 2,
-                tilt: (rand() - 0.5) * 0.4
-            });
-        }
-
-        if (rand() < 0.65) {
-            const highMeters = 280 + rand() * 1600;
-            const id = `mp_${chunkId}`;
-            meats.push({
-                id,
-                x: baseX + 120 + rand() * 200,
-                y: -highMeters * PIXELS_PER_METER,
-                radius: 22,
-                isPrimeCut: true,
-                collected: mp.consumedItems.has(id),
-                bobOffset: rand() * Math.PI * 2,
-                tilt: -0.25
-            });
-        }
-
-        if (rand() < 0.42) {
-            const ringMeters = 35 + rand() * 360;
-            const id = `r_${chunkId}`;
-            windRings.push({
-                id,
-                x: baseX + 180 + rand() * 140,
-                y: -ringMeters * PIXELS_PER_METER,
-                radius: 44,
-                angle: -0.35 - rand() * 0.25,
-                triggered: mp.consumedItems.has(id),
-                pulse: rand() * Math.PI * 2
-            });
-        }
-
-        const bombCount = rand() < 0.65 ? 1 : 2;
-        for (let b = 0; b < bombCount; b++) {
-            const bombMeters = 32 + rand() * 440;
-            const bx = baseX + 130 + rand() * 250;
-            const by = -bombMeters * PIXELS_PER_METER;
-
-            const tooClose = meats.some(m => Math.hypot(m.x - bx, m.y - by) < 85);
-            if (!tooClose) {
-                const id = `b_${chunkId}_${b}`;
-                bombs.push({
-                    id,
-                    x: bx,
-                    y: by,
-                    radius: 22,
-                    exploded: mp.consumedItems.has(id),
-                    rot: rand() * Math.PI * 2
-                });
-            }
-        }
-
-        if (baseX - gameState.lastTreeX > 1350 && rand() < 0.5) {
-            const treeX = baseX + 100 + rand() * 180;
-            gameState.lastTreeX = treeX;
-            const trunkHeight = 34 + rand() * 22;
-            const canopyRadiusX = 36 + rand() * 18;
-            const canopyRadiusY = 30 + rand() * 14;
-            trees.push({
-                x: treeX,
-                trunkWidth: 14 + rand() * 6,
-                trunkHeight,
-                canopyRadiusX,
-                canopyRadiusY,
-                totalHeight: trunkHeight + canopyRadiusY * 1.45,
-                swayPhase: rand() * Math.PI * 2,
-                hit: false,
-                cleared: false
-            });
-        }
-    }
-
-    function awardPendingTricks(cleanRecovery = true) {
-        const backflips = dragon.pendingBackflips;
-        const frontflips = dragon.pendingFrontflips;
-        const totalFlips = backflips + frontflips;
-
-        dragon.airSpinAccum = 0;
-        dragon.pendingBackflips = 0;
-        dragon.pendingFrontflips = 0;
-
-        if (totalFlips <= 0) return;
-
-        if (!cleanRecovery) {
-            addFloatingText(dragon.x, dragon.y - 36, '💥 Трюк сорван!', '#f87171', 1.15);
-            return;
-        }
-
-        const landingBonus = Math.round((totalFlips > 1 ? totalFlips * 90 : 100) * gameState.combo);
-        gameState.score += landingBonus;
-        gameState.combo = Math.min(gameState.combo + 1, 15);
-        gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
-
-        const spd = Math.hypot(dragon.vx, dragon.vy);
-        const boostedSpd = Math.min(spd + 95 * totalFlips, 1480);
-        const safeAngle = normalizeAngle(dragon.angle);
-        const recoveryAngle = Math.abs(safeAngle) < 0.75 ? safeAngle : -0.15;
-        dragon.vx = Math.cos(recoveryAngle) * boostedSpd;
-        dragon.vy = Math.sin(recoveryAngle) * boostedSpd;
-
-        sound.playTrickComplete(backflips >= frontflips, totalFlips);
-        spawnParticles(dragon.x, dragon.y, 14 + totalFlips * 5, '#34d399', 70, 250, 0.7, 4.5);
-        addFloatingText(dragon.x, dragon.y - 44, `✨ ЧИСТЫЙ ВЫХОД! +${landingBonus}`, '#34d399', 1.2);
-    }
-
-    function triggerBackCrash(x, y, reason) {
-        sound.playExplosion();
-        triggerShake(16, 0.5);
-        spawnParticles(x, y, 36, '#f43f5e', 90, 340, 0.9, 6);
-        spawnParticles(x, y, 20, '#fbbf24', 60, 240, 0.75, 5);
-        addFloatingText(x, y - 34, reason || '💀 УПАЛ НА СПИНУ!', '#fb7185', 1.35);
-        endGame();
-    }
-
-    function setPlayingUI(playing) {
-        if (playing) {
-            startScreen.classList.add('hidden', 'is-hidden-screen');
-            startScreen.classList.remove('is-visible-screen');
-            gameOverScreen.classList.add('hidden', 'is-hidden-screen');
-            gameOverScreen.classList.remove('is-visible-screen');
-
-            hud.classList.remove('hidden', 'is-hidden-screen');
-            hud.classList.add('is-visible-screen');
-            touchControls.classList.remove('hidden', 'is-hidden-screen');
-            touchControls.classList.add('is-visible-screen');
-        } else {
-            hud.classList.add('hidden', 'is-hidden-screen');
-            hud.classList.remove('is-visible-screen');
-            touchControls.classList.add('hidden', 'is-hidden-screen');
-            touchControls.classList.remove('is-visible-screen');
-        }
-    }
-
-    function startGame(isMultiplayer = false) {
-        if (!isMultiplayer && mp.active) {
-            leaveMultiplayerRoom();
-        }
-
-        gameState.status = 'playing';
-        setPlayingUI(true);
-
-        try { unlockIOSAudio(); } catch (err) {}
-
-        try {
-            gameState.score = 0;
-            gameState.hp = MAX_HP;
-            gameState.maxHp = MAX_HP;
-            gameState.combo = 1;
-            gameState.maxCombo = 1;
-            gameState.maxAltitude = 0;
-            gameState.perfectSkims = 0;
-            gameState.tricksCompleted = 0;
-            gameState.shakeTime = 0;
-            gameState.lastSpawnX = 400;
-            gameState.lastTreeX = 1200;
-            gameState.passedMarkers.clear();
-
-            mp.chunkCounter = 0;
-            if (mp.active) {
-                mp.rng = mulberry32(mp.seed);
-            }
-
-            keys.left = false;
-            keys.right = false;
-            keys.tuck = false;
-
-            dragon.x = 0;
-            dragon.y = -280;
-            dragon.vx = 430;
-            dragon.vy = -50;
-            dragon.angle = -0.1;
-            dragon.airSpinAccum = 0;
-            dragon.pendingBackflips = 0;
-            dragon.pendingFrontflips = 0;
-            dragon.wasAirborne = false;
-            dragon.tuckAmount = 0;
-            dragon.tuckDuration = 0;
-            dragon.tailHistory = [];
-            dragon.wasDescendingInSkim = false;
-            dragon.skimCooldown = 0;
-            dragon.groundHitCooldown = 0;
-            dragon.flashTimer = 0;
-
-            for (let i = 0; i < 18; i++) {
-                dragon.tailHistory.push({ x: dragon.x - i * 8, y: dragon.y, angle: dragon.angle });
-            }
-
-            const mobileFactor = width < 768 ? 0.36 : 0.46;
-            camera.zoom = mobileFactor;
-            camera.x = dragon.x + (width * 0.34) / camera.zoom;
-            camera.y = Math.min(dragon.y - 40, -(height * 0.34) / camera.zoom);
-
-            meats = [];
-            windRings = [];
-            bombs = [];
-            trees = [];
-            particles = [];
-            floatingTexts = [];
-
-            for (let x = 520; x < 3800; x += 400) {
-                spawnChunkAt(x);
-            }
-            gameState.lastSpawnX = 3800;
-
-            if (mp.active) {
-                syncMyPlayerState(true);
-                renderLeaderboard();
-                addFloatingText(dragon.x + 80, dragon.y - 40, `Комната ${mp.roomCode}! Взлетаем! 🌐`, '#38bdf8', 1.2);
-            } else {
-                addFloatingText(dragon.x + 80, dragon.y - 40, 'Полетели! Лови мясо! 🍖', '#fbbf24', 1.2);
-            }
-        } catch (err) {
-            console.error('Ошибка старта игры:', err);
-        }
-    }
-
-    function endGame() {
-        if (gameState.status === 'gameover') return;
-        gameState.status = 'gameover';
-        gameState.hp = 0;
-        sound.updateWind(0, false, false);
-
-        const finalScore = Math.floor(gameState.score);
-        if (finalScore > gameState.bestScore) {
-            gameState.bestScore = finalScore;
-            saveBestScore(finalScore);
-        }
-
-        if (mp.active) {
-            syncMyPlayerState(true);
-        }
-
-        setPlayingUI(false);
-        gameOverScreen.classList.remove('hidden', 'is-hidden-screen');
-        gameOverScreen.classList.add('is-visible-screen');
-
-        document.getElementById('resScore').textContent = finalScore.toLocaleString('ru-RU');
-        document.getElementById('resBestScore').textContent = gameState.bestScore.toLocaleString('ru-RU');
-        document.getElementById('resMaxAlt').textContent = Math.floor(gameState.maxAltitude) + ' м';
-        document.getElementById('resMaxCombo').textContent = 'x' + gameState.maxCombo;
-        document.getElementById('resPerfectSkims').textContent = gameState.perfectSkims;
-
-        const resMpStandings = document.getElementById('resMpStandings');
-        if (mp.active) {
-            const standings = [
-                { name: mp.playerName + ' (Вы)', score: finalScore },
-                ...Object.values(mp.remotePlayers).map(rp => ({ name: rp.name, score: Math.floor(rp.score) }))
-            ].sort((a, b) => b.score - a.score);
-
-            resMpStandings.classList.remove('hidden');
-            resMpStandings.innerHTML = `<div style="font-size:11px;font-weight:900;color:#7dd3fc;margin-bottom:6px;text-transform:uppercase;">🏆 Таблица комнаты ${mp.roomCode}</div>` +
-                standings.map((p, i) => `
-                    <div class="stat-line">
-                        <span>${i + 1}. ${escapeHtml(p.name)}</span>
-                        <span class="tabular" style="color:#fbbf24;">${p.score.toLocaleString('ru-RU')}</span>
-                    </div>
-                `).join('');
-        } else {
-            resMpStandings.classList.add('hidden');
-        }
-    }
-
-    function damageDragon(amount, x, y, reasonText) {
-        gameState.hp = Math.max(0, gameState.hp - amount);
-        dragon.flashTimer = 0.4;
-        if (reasonText) {
-            addFloatingText(x, y, `${reasonText} -${amount} HP`, '#f87171', 1.2);
-        }
-        if (gameState.hp <= 0) {
-            endGame();
-        }
-    }
-
-    function updateRemotePlayers(dt) {
-        if (!mp.active) return;
-        for (const rp of Object.values(mp.remotePlayers)) {
-            rp.x += (rp.targetX - rp.x) * Math.min(dt * 12, 1);
-            rp.y += (rp.targetY - rp.y) * Math.min(dt * 12, 1);
-
-            const diffAng = normalizeAngle(rp.targetAngle - rp.angle);
-            rp.angle += diffAng * Math.min(dt * 12, 1);
-
-            rp.wingPhase += 7.5 * (1 - rp.tuckAmount * 0.7) * dt;
-            rp.tailHistory.unshift({ x: rp.x, y: rp.y, angle: rp.angle });
-            while (rp.tailHistory.length > 15) {
-                rp.tailHistory.pop();
-            }
-        }
-    }
-
-    function updatePhysics(dt) {
-        const hpDrainRate = keys.tuck ? 2.45 : 1.75;
-        gameState.hp = Math.max(0, gameState.hp - hpDrainRate * dt);
-        if (gameState.hp <= 0) {
-            endGame();
-            return;
-        }
-
-        if (dragon.skimCooldown > 0) dragon.skimCooldown -= dt;
-        if (dragon.groundHitCooldown > 0) dragon.groundHitCooldown -= dt;
-        if (dragon.flashTimer > 0) dragon.flashTimer -= dt;
-
-        const targetTuck = keys.tuck ? 1 : 0;
-        dragon.tuckAmount += (targetTuck - dragon.tuckAmount) * Math.min(dt * 11, 1);
-
-        if (keys.tuck) {
-            dragon.tuckDuration += dt;
-        } else {
-            dragon.tuckDuration = Math.max(0, dragon.tuckDuration - dt * 2.5);
-        }
-
-        let speed = Math.hypot(dragon.vx, dragon.vy);
-        const speedFactor = Math.min(Math.max((speed - 200) / 1100, 0), 1);
-        const turnRate = (1.65 + speedFactor * 2.35) * (1 + dragon.tuckAmount * 0.15);
-        let deltaAngle = 0;
-        if (keys.left) deltaAngle -= turnRate * dt;
-        if (keys.right) deltaAngle += turnRate * dt;
-
-        dragon.angle += deltaAngle;
-
-        const distToGround = GROUND_Y - dragon.y;
-        const isInAir = distToGround > 22;
-
-        if (isInAir) {
-            dragon.wasAirborne = true;
-            dragon.airSpinAccum += deltaAngle;
-
-            const fullTurn = Math.PI * 2;
-            while (dragon.airSpinAccum <= -fullTurn) {
-                dragon.airSpinAccum += fullTurn;
-                dragon.pendingBackflips++;
-                gameState.tricksCompleted++;
-                const flipPts = Math.round(320 * gameState.combo);
-                gameState.score += flipPts;
-                sound.playTrickComplete(true, dragon.pendingBackflips);
-                spawnParticles(dragon.x, dragon.y, 14, '#7dd3fc', 60, 210, 0.65, 4);
-                addFloatingText(dragon.x, dragon.y - 36, `🔄 САЛЬТО НАЗАД! +${flipPts}`, '#7dd3fc', 1.15);
-            }
-            while (dragon.airSpinAccum >= fullTurn) {
-                dragon.airSpinAccum -= fullTurn;
-                dragon.pendingFrontflips++;
-                gameState.tricksCompleted++;
-                const flipPts = Math.round(280 * gameState.combo);
-                gameState.score += flipPts;
-                sound.playTrickComplete(false, dragon.pendingFrontflips);
-                spawnParticles(dragon.x, dragon.y, 14, '#fcd34d', 60, 210, 0.65, 4);
-                addFloatingText(dragon.x, dragon.y - 36, `🔃 САЛЬТО ВПЕРЁД! +${flipPts}`, '#fcd34d', 1.15);
-            }
-
-            const normAirAngle = Math.abs(normalizeAngle(dragon.angle));
-            if ((dragon.pendingBackflips > 0 || dragon.pendingFrontflips > 0) && normAirAngle < 0.42 && Math.abs(dragon.airSpinAccum) < 0.35) {
-                awardPendingTricks(true);
-            }
-        } else {
-            dragon.airSpinAccum = 0;
-            dragon.pendingBackflips = 0;
-            dragon.pendingFrontflips = 0;
-            dragon.wasAirborne = false;
-        }
-
-        const dirX = Math.cos(dragon.angle);
-        const dirY = Math.sin(dragon.angle);
-
-        const baseGravity = 470;
-        const tuckGravityPenalty = dragon.tuckAmount * (260 + Math.min(dragon.tuckDuration * 180, 420));
-        const gravity = baseGravity + tuckGravityPenalty;
-
-        dragon.vy += gravity * dt;
-
-        if (dragon.tuckAmount > 0.5) {
-            const diveAlignment = 4.2 * dt;
-            dragon.vx += (dirX * speed - dragon.vx) * diveAlignment;
-            dragon.vy += (dirY * speed - dragon.vy) * diveAlignment;
-
-            if (dirY > 0.08) {
-                const diveBoost = dirY * 540 * dragon.tuckAmount * dt;
-                dragon.vx += dirX * diveBoost;
-                dragon.vy += dirY * diveBoost;
-            }
-
-            dragon.vx *= (1 - 0.06 * dt);
-            dragon.vy *= (1 - 0.06 * dt);
-        } else {
-            const wingAlignment = 5.4 * (1 - dragon.tuckAmount * 0.5) * dt;
-            const currentSpeed = Math.hypot(dragon.vx, dragon.vy);
-
-            dragon.vx += (dirX * currentSpeed - dragon.vx) * wingAlignment;
-            dragon.vy += (dirY * currentSpeed - dragon.vy) * wingAlignment;
-
-            const lift = Math.min(dragon.vx * 0.55, 340) * (1 - dragon.tuckAmount);
-            dragon.vy -= lift * dt;
-
-            const drag = 0.22 * (1 - dragon.tuckAmount * 0.6);
-            dragon.vx *= (1 - drag * dt);
-            dragon.vy *= (1 - drag * dt);
-        }
-
-        if (dragon.vx < 195) {
-            dragon.vx += (195 - dragon.vx) * 3.0 * dt;
-        }
-        speed = Math.hypot(dragon.vx, dragon.vy);
-        const maxSpeed = 1480;
-        if (speed > maxSpeed) {
-            const ratio = maxSpeed / speed;
-            dragon.vx *= ratio;
-            dragon.vy *= ratio;
-            speed = maxSpeed;
-        }
-
-        if (speed < 270 && dragon.vy > 0 && !keys.left && !keys.right) {
-            dragon.angle += 0.55 * dt;
-        }
-
-        dragon.x += dragon.vx * dt;
-        dragon.y += dragon.vy * dt;
-
-        const currentMeters = Math.max(0, -dragon.y / PIXELS_PER_METER);
-        if (currentMeters > gameState.maxAltitude) {
-            gameState.maxAltitude = currentMeters;
-        }
-
-        for (const marker of gameState.altitudeMarkers) {
-            if (currentMeters >= marker && !gameState.passedMarkers.has(marker)) {
-                gameState.passedMarkers.add(marker);
-                const bonus = marker * 2;
-                gameState.score += bonus;
-                sound.playWindRing();
-                addFloatingText(dragon.x + 40, dragon.y - 50, `🌟 Высота ${marker} м! +${bonus}`, '#38bdf8', 1.35);
-                spawnParticles(dragon.x, dragon.y, 24, '#38bdf8', 80, 260, 0.9, 5);
-            }
-        }
-
-        const skimDist = GROUND_Y - dragon.y;
-        const normAngle = normalizeAngle(dragon.angle);
-        const upsideDown = isUpsideDownOnBack(dragon.angle);
-
-        if (skimDist > 0 && skimDist <= SKIM_ZONE_HEIGHT && !upsideDown) {
-            const angleDeg = Math.abs(normAngle * 180 / Math.PI);
-            const closenessFactor = 1 - (skimDist / SKIM_ZONE_HEIGHT);
-
-            if (angleDeg < 34 && dragon.tuckAmount < 0.4) {
-                const angleQuality = 1 - (angleDeg / 34);
-                const skimPoints = (25 + 95 * closenessFactor * angleQuality) * gameState.combo * dt;
-                gameState.score += skimPoints;
-
-                if (Math.random() < 0.55) {
-                    particles.push({
-                        x: dragon.x - 15 + (Math.random() - 0.5) * 20,
-                        y: GROUND_Y - 4,
-                        vx: -dragon.vx * 0.25 + (Math.random() - 0.5) * 40,
-                        vy: -20 - Math.random() * 45,
-                        color: angleDeg < 16 ? '#34d399' : '#bae6fd',
-                        size: 3 + Math.random() * 3,
-                        life: 0.45,
-                        maxLife: 0.45
-                    });
-                }
-            }
-
-            if (dragon.vy > 20) {
-                dragon.wasDescendingInSkim = true;
-            } else if (dragon.wasDescendingInSkim && dragon.vy <= 20 && dragon.skimCooldown <= 0) {
-                dragon.wasDescendingInSkim = false;
-
-                if (angleDeg <= 26 && dragon.tuckAmount < 0.45 && skimDist < 95) {
-                    dragon.skimCooldown = 0.65;
-                    gameState.combo = Math.min(gameState.combo + 1, 15);
-                    gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
-                    gameState.perfectSkims++;
-
-                    const precision = Math.round((1 - angleDeg / 26) * 100);
-                    const bonusPts = Math.round((150 + precision * 2) * gameState.combo);
-                    gameState.score += bonusPts;
-
-                    const currentSpd = Math.hypot(dragon.vx, dragon.vy);
-                    const boostedSpd = Math.min(currentSpd * 1.24 + 170, 1450);
-                    const launchAngle = Math.min(normAngle, -0.26);
-
-                    dragon.vx = Math.cos(launchAngle) * boostedSpd;
-                    dragon.vy = Math.sin(launchAngle) * boostedSpd;
-                    dragon.angle = launchAngle;
-
-                    sound.playSkimBoost(gameState.combo);
-                    spawnParticles(dragon.x, GROUND_Y - 6, 26, '#34d399', 90, 310, 0.75, 5);
-                    addFloatingText(dragon.x, dragon.y - 35, `ИДЕАЛЬНО (${precision}%)! +${bonusPts} (x${gameState.combo})`, '#34d399', 1.25);
-                }
-            }
-        } else {
-            dragon.wasDescendingInSkim = false;
-        }
-
-        if (dragon.y >= GROUND_Y - 12) {
-            dragon.y = GROUND_Y - 12;
-
-            if (upsideDown) {
-                triggerBackCrash(dragon.x, GROUND_Y - 14, '💀 УПАЛ НА СПИНУ!');
-                return;
-            }
-
-            const impactAngleDeg = normAngle * 180 / Math.PI;
-
-            if (impactAngleDeg > 24 || dragon.tuckAmount > 0.55) {
-                sound.playThud();
-                triggerShake(11, 0.35);
-                spawnParticles(dragon.x, GROUND_Y, 22, '#d97706', 60, 220, 0.65, 5);
-
-                gameState.combo = 1;
-                dragon.vx = Math.max(dragon.vx * 0.52, 230);
-                dragon.vy = -210;
-                dragon.angle = -0.18;
-
-                if (dragon.groundHitCooldown <= 0) {
-                    dragon.groundHitCooldown = 0.65;
-                    damageDragon(20, dragon.x, dragon.y - 42, 'Жёсткая посадка!');
-                    if (gameState.status === 'gameover') return;
-                }
-            } else {
-                dragon.vy = -Math.max(Math.abs(dragon.vy) * 0.85, 220);
-                dragon.angle = Math.min(normAngle, -0.15);
-                if (dragon.skimCooldown <= 0) {
-                    dragon.skimCooldown = 0.5;
-                    gameState.combo = Math.min(gameState.combo + 1, 15);
-                    gameState.maxCombo = Math.max(gameState.maxCombo, gameState.combo);
-                    gameState.perfectSkims++;
-                    const bonusPts = 120 * gameState.combo;
-                    gameState.score += bonusPts;
-                    dragon.vx = Math.min(dragon.vx * 1.15 + 90, 1400);
-                    sound.playSkimBoost(gameState.combo);
-                    spawnParticles(dragon.x, GROUND_Y, 18, '#6ee7b7', 70, 240, 0.6, 4);
-                    addFloatingText(dragon.x, dragon.y - 35, `Скольжение! +${bonusPts} (x${gameState.combo})`, '#6ee7b7', 1.15);
-                }
-            }
-        }
-
-        const currentSpeedForAnim = Math.hypot(dragon.vx, dragon.vy);
-        dragon.wingPhase += (6.5 + currentSpeedForAnim * 0.008) * (1 - dragon.tuckAmount * 0.7) * dt;
-
-        dragon.tailHistory.unshift({ x: dragon.x, y: dragon.y, angle: dragon.angle });
-        while (dragon.tailHistory.length > 15) {
-            dragon.tailHistory.pop();
-        }
-
-        for (const m of meats) {
-            if (m.collected) continue;
-            m.bobOffset += 3.5 * dt;
-            const dist = Math.hypot(dragon.x - m.x, dragon.y - m.y);
-            if (dist < m.radius + 28) {
-                m.collected = true;
-                broadcastItemConsumed(m.id);
-
-                const healAmount = m.isPrimeCut ? 25 : 20;
-                const prevHp = gameState.hp;
-                gameState.hp = Math.min(gameState.maxHp, gameState.hp + healAmount);
-                const actualHealed = Math.round(gameState.hp - prevHp);
-
-                const pts = (m.isPrimeCut ? 250 : 150) * gameState.combo;
-                gameState.score += pts;
-
-                dragon.vx = Math.min(dragon.vx + (m.isPrimeCut ? 115 : 65), 1450);
-
-                const label = actualHealed > 0 ? `🍖 +${actualHealed} HP  +${pts}` : `🍖 +${pts} (HP полно!)`;
-                addFloatingText(m.x, m.y - 20, label, '#4ade80', 1.18);
-
-                sound.playMeatEat(gameState.combo);
-                spawnParticles(m.x, m.y, 16, '#fb923c', 60, 210, 0.55, 4.5);
-                spawnParticles(m.x, m.y, 8, '#4ade80', 40, 150, 0.5, 3.5);
-            }
-        }
-
-        for (const r of windRings) {
-            r.pulse += 4 * dt;
-            if (r.triggered) continue;
-            const dist = Math.hypot(dragon.x - r.x, dragon.y - r.y);
-            if (dist < r.radius + 24) {
-                r.triggered = true;
-                broadcastItemConsumed(r.id);
-
-                const bonus = 180 * gameState.combo;
-                gameState.score += bonus;
-
-                const currentSpd = Math.hypot(dragon.vx, dragon.vy);
-                const newSpd = Math.min(Math.max(currentSpd * 1.2, 680), 1450);
-                dragon.vx = Math.cos(r.angle) * newSpd;
-                dragon.vy = Math.sin(r.angle) * newSpd;
-                dragon.angle = r.angle;
-
-                sound.playWindRing();
-                spawnParticles(r.x, r.y, 24, '#38bdf8', 90, 280, 0.7, 5);
-                addFloatingText(r.x, r.y - 30, `🌀 Поток! +${bonus}`, '#7dd3fc', 1.2);
-            }
-        }
-
-        for (const b of bombs) {
-            b.rot += 1.4 * dt;
-            if (b.exploded) continue;
-            const dist = Math.hypot(dragon.x - b.x, dragon.y - b.y);
-            if (dist < b.radius + 20) {
-                b.exploded = true;
-                broadcastItemConsumed(b.id);
-
-                sound.playExplosion();
-                triggerShake(14, 0.45);
-                spawnParticles(b.x, b.y, 32, '#f97316', 80, 340, 0.8, 6);
-                spawnParticles(b.x, b.y, 18, '#334155', 40, 180, 0.9, 7);
-
-                gameState.combo = 1;
-                dragon.vx *= 0.55;
-                dragon.vy = Math.max(dragon.vy, 160);
-
-                damageDragon(30, b.x, b.y - 25, '💣 БАБАХ!');
-                if (gameState.status === 'gameover') return;
-            }
-        }
-
-        for (const t of trees) {
-            t.swayPhase += 2.2 * dt;
-            if (t.hit) continue;
-
-            const crownCenterY = GROUND_Y - t.totalHeight + t.canopyRadiusY * 0.75;
-            const crownTopY = GROUND_Y - t.totalHeight;
-
-            const dxCrown = (dragon.x - t.x) / (t.canopyRadiusX + 12);
-            const dyCrown = (dragon.y - crownCenterY) / (t.canopyRadiusY + 10);
-            const hitCrown = (dxCrown * dxCrown + dyCrown * dyCrown) <= 1.0;
-            const hitTrunk = Math.abs(dragon.x - t.x) < (t.trunkWidth * 0.5 + 14) && dragon.y + 10 > GROUND_Y - t.trunkHeight;
-
-            if (hitCrown || hitTrunk) {
-                t.hit = true;
-
-                if (isUpsideDownOnBack(dragon.angle)) {
-                    triggerBackCrash(t.x, crownCenterY, '💀 ВРЕЗАЛСЯ НА СПИНЕ!');
-                    return;
-                }
-
-                sound.playTreeHit();
-                triggerShake(11, 0.35);
-
-                spawnParticles(t.x, crownCenterY, 20, '#22c55e', 70, 260, 0.75, 5);
-                spawnParticles(t.x, crownCenterY, 12, '#a3e635', 50, 200, 0.65, 4);
-                spawnParticles(t.x, GROUND_Y - t.trunkHeight * 0.5, 10, '#92400e', 50, 180, 0.65, 4);
-
-                gameState.combo = 1;
-                dragon.vx = Math.max(dragon.vx * 0.58, 220);
-                dragon.vy = Math.min(dragon.vy, -140);
-
-                damageDragon(22, t.x, crownTopY - 22, '🌳 Дерево!');
-                if (gameState.status === 'gameover') return;
-            } else if (!t.cleared && dragon.x > t.x + t.canopyRadiusX + 14) {
-                t.cleared = true;
-                const clearance = crownTopY - dragon.y;
-                if (clearance >= 0 && clearance <= 115) {
-                    const jumpBonus = 100 * gameState.combo;
-                    gameState.score += jumpBonus;
-                    sound.playWindRing();
-                    addFloatingText(t.x, crownTopY - 32, `✨ ПРОЛЁТ НАД КРОНОЙ! +${jumpBonus}`, '#fde047', 1.15);
-                }
-            }
-        }
-
-        const rand = mp.active ? mp.rng : Math.random;
-        while (gameState.lastSpawnX < dragon.x + 2800) {
-            gameState.lastSpawnX += 380 + rand() * 140;
-            spawnChunkAt(gameState.lastSpawnX);
-        }
-
-        const cleanupX = dragon.x - 1400;
-        meats = meats.filter(m => !m.collected && m.x > cleanupX);
-        windRings = windRings.filter(r => r.x > cleanupX);
-        bombs = bombs.filter(b => !b.exploded && b.x > cleanupX);
-        trees = trees.filter(t => t.x > cleanupX);
-
-        for (let i = particles.length - 1; i >= 0; i--) {
-            const p = particles[i];
-            p.x += p.vx * dt;
-            p.y += p.vy * dt;
-            p.life -= dt;
-            if (p.life <= 0) particles.splice(i, 1);
-        }
-
-        for (let i = floatingTexts.length - 1; i >= 0; i--) {
-            const ft = floatingTexts[i];
-            ft.y += ft.vy * dt;
-            ft.life -= dt;
-            if (ft.life <= 0) floatingTexts.splice(i, 1);
-        }
-
-        const isNarrowPhone = width < 640;
-        const isTabletOrSmall = width < 1024;
-        const baseFarZoom = isNarrowPhone ? 0.34 : (isTabletOrSmall ? 0.42 : 0.5);
-        const altitudeShrink = Math.min(currentMeters / 2400, 0.14);
-        const targetZoom = Math.max(0.24, baseFarZoom - altitudeShrink);
-        camera.zoom += (targetZoom - camera.zoom) * Math.min(dt * 4.2, 1);
-
-        const lookaheadRatio = isNarrowPhone ? 0.36 : 0.32;
-        const targetCamX = dragon.x + (width * lookaheadRatio) / camera.zoom;
-        const minCamY = -(height * 0.34) / camera.zoom;
-        const targetCamY = Math.min(dragon.y - 50, minCamY);
-
-        camera.x += (targetCamX - camera.x) * Math.min(dt * 8, 1);
-        camera.y += (targetCamY - camera.y) * Math.min(dt * 6, 1);
-
-        if (gameState.shakeTime > 0) {
-            gameState.shakeTime -= dt;
-        }
-
-        if (mp.active) {
-            syncMyPlayerState(false);
-            updateRemotePlayers(dt);
-            renderLeaderboard();
-        }
-
-        sound.updateWind(speed, dragon.tuckAmount > 0.5, true);
-        updateHUD(currentMeters, speed);
-    }
-
-    function updateHUD(meters, speedPx) {
-        hudScore.textContent = Math.floor(gameState.score).toLocaleString('ru-RU');
-
-        if (gameState.combo > 1) {
-            comboBadge.classList.remove('hidden');
-            comboBadge.textContent = 'x' + gameState.combo;
-        } else {
-            comboBadge.classList.add('hidden');
-        }
-
-        if (dragon.tuckAmount > 0.5) {
-            wingIcon.textContent = '🚀';
-            wingStatus.textContent = 'Крылья прижаты!';
-            wingStatus.style.color = '#fcd34d';
-        } else {
-            wingIcon.textContent = '🐉';
-            wingStatus.textContent = 'Крылья раскрыты';
-            wingStatus.style.color = '#7dd3fc';
-        }
-
-        speedStatus.textContent = Math.round(speedPx * 0.22) + ' км/ч';
-
-        const currentHp = Math.ceil(gameState.hp);
-        const hpPercent = Math.max(0, Math.min(100, (gameState.hp / gameState.maxHp) * 100));
-        hudHpText.textContent = `${currentHp} / ${gameState.maxHp}`;
-        hudHpBar.style.width = `${hpPercent}%`;
-
-        if (hpPercent > 50) {
-            hudHpBar.style.background = 'linear-gradient(90deg, #10b981, #a3e635)';
-            hudHpText.style.color = '#6ee7b7';
-            hpContainer.classList.remove('hp-danger');
-        } else if (hpPercent > 25) {
-            hudHpBar.style.background = 'linear-gradient(90deg, #f59e0b, #facc15)';
-            hudHpText.style.color = '#fcd34d';
-            hpContainer.classList.remove('hp-danger');
-        } else {
-            hudHpBar.style.background = 'linear-gradient(90deg, #e11d48, #f87171)';
-            hudHpText.style.color = '#fda4af';
-            hpContainer.classList.add('hp-danger');
-        }
-
-        hudAltitude.textContent = Math.floor(meters) + ' м';
-        hudMaxAlt.textContent = Math.floor(gameState.maxAltitude) + ' м';
-    }
-
-    function lerpColor(c1, c2, t) {
-        t = Math.max(0, Math.min(1, t));
-        const r = Math.round(c1[0] + (c2[0] - c1[0]) * t);
-        const g = Math.round(c1[1] + (c2[1] - c1[1]) * t);
-        const b = Math.round(c1[2] + (c2[2] - c1[2]) * t);
-        return `rgb(${r}, ${g}, ${b})`;
-    }
-
-    function drawBackground(meters) {
-        let topColor, bottomColor;
-
-        if (meters < 900) {
-            const t = meters / 900;
-            topColor = lerpColor([37, 99, 235], [88, 28, 135], t);
-            bottomColor = lerpColor([186, 230, 253], [251, 146, 60], t);
-        } else if (meters < 2200) {
-            const t = (meters - 900) / 1300;
-            topColor = lerpColor([88, 28, 135], [15, 23, 42], t);
-            bottomColor = lerpColor([251, 146, 60], [30, 58, 138], t);
-        } else if (meters < 3800) {
-            const t = (meters - 2200) / 1600;
-            topColor = lerpColor([15, 23, 42], [2, 6, 23], t);
-            bottomColor = lerpColor([30, 58, 138], [15, 23, 42], t);
-        } else {
-            topColor = 'rgb(2, 6, 23)';
-            bottomColor = 'rgb(10, 15, 35)';
-        }
-
-        const skyGrad = ctx.createLinearGradient(0, 0, 0, height);
-        skyGrad.addColorStop(0, topColor);
-        skyGrad.addColorStop(1, bottomColor);
-        ctx.fillStyle = skyGrad;
-        ctx.fillRect(0, 0, width, height);
-
-        if (meters > 1400) {
-            const starAlpha = Math.min((meters - 1400) / 1200, 1);
-            const now = performance.now() * 0.002;
-            for (const s of stars) {
-                const sx = ((s.x * width * 1.5 - camera.x * 0.03) % width + width) % width;
-                const sy = ((s.y * height * 1.5 - camera.y * 0.03) % height + height) % height;
-                const twinkle = 0.55 + 0.45 * Math.sin(now + s.twinkleOffset);
-                ctx.fillStyle = `rgba(255, 255, 255, ${starAlpha * twinkle})`;
-                ctx.beginPath();
-                ctx.arc(sx, sy, s.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        const screenGroundY = (GROUND_Y - camera.y) * camera.zoom + height * 0.5;
-        if (screenGroundY > -350) {
-            ctx.save();
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
-            ctx.beginPath();
-            ctx.moveTo(0, height);
-            const farStep = 190;
-            for (let x = -farStep; x <= width + farStep; x += farStep) {
-                const idx = Math.floor((camera.x * 0.08 + x) / farStep);
-                const h = 230 + Math.sin(idx * 1.35) * 110 + Math.cos(idx * 0.75) * 75;
-                ctx.lineTo(x, screenGroundY - h * camera.zoom);
-            }
-            ctx.lineTo(width, height);
-            ctx.closePath();
-            ctx.fill();
-
-            ctx.fillStyle = 'rgba(30, 58, 138, 0.28)';
-            ctx.beginPath();
-            ctx.moveTo(0, height);
-            const hillStep = 140;
-            for (let x = -hillStep; x <= width + hillStep; x += hillStep) {
-                const idx = Math.floor((camera.x * 0.12 + x) / hillStep);
-                const h = 165 + Math.sin(idx * 1.7) * 75 + Math.cos(idx * 0.9) * 50;
-                ctx.lineTo(x, screenGroundY - h * camera.zoom);
-            }
-            ctx.lineTo(width, height);
-            ctx.closePath();
-            ctx.fill();
-            ctx.restore();
-        }
-    }
-
-    function drawTrees() {
-        for (const t of trees) {
-            if (t.hit) continue;
-            const sway = Math.sin(t.swayPhase) * 3.5;
-
-            ctx.save();
-            ctx.translate(t.x, GROUND_Y);
-
-            ctx.fillStyle = 'rgba(2, 44, 34, 0.45)';
-            ctx.beginPath();
-            ctx.ellipse(0, 2, t.canopyRadiusX * 0.85, 5, 0, 0, Math.PI * 2);
-            ctx.fill();
-
-            const trunkGrad = ctx.createLinearGradient(-t.trunkWidth * 0.5, 0, t.trunkWidth * 0.5, 0);
-            trunkGrad.addColorStop(0, '#78350f');
-            trunkGrad.addColorStop(0.5, '#92400e');
-            trunkGrad.addColorStop(1, '#451a03');
-            ctx.fillStyle = trunkGrad;
-            ctx.strokeStyle = '#451a03';
-            ctx.lineWidth = 2;
-
-            ctx.beginPath();
-            ctx.moveTo(-t.trunkWidth * 0.58, 2);
-            ctx.lineTo(-t.trunkWidth * 0.38, -t.trunkHeight);
-            ctx.lineTo(t.trunkWidth * 0.38 + sway * 0.3, -t.trunkHeight);
-            ctx.lineTo(t.trunkWidth * 0.58, 2);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-
-            const crownY = -t.trunkHeight - t.canopyRadiusY * 0.55;
-            ctx.translate(sway, crownY);
-
-            ctx.fillStyle = '#15803d';
-            ctx.beginPath();
-            ctx.arc(-t.canopyRadiusX * 0.48, 4, t.canopyRadiusY * 0.72, 0, Math.PI * 2);
-            ctx.arc(t.canopyRadiusX * 0.48, 4, t.canopyRadiusY * 0.72, 0, Math.PI * 2);
-            ctx.fill();
-
-            const foliageGrad = ctx.createRadialGradient(-8, -10, 4, 0, 0, t.canopyRadiusX);
-            foliageGrad.addColorStop(0, '#4ade80');
-            foliageGrad.addColorStop(0.65, '#16a34a');
-            foliageGrad.addColorStop(1, '#166534');
-
-            ctx.fillStyle = foliageGrad;
-            ctx.strokeStyle = '#14532d';
-            ctx.lineWidth = 2.2;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, t.canopyRadiusX, t.canopyRadiusY, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = 'rgba(187, 247, 208, 0.35)';
-            ctx.beginPath();
-            ctx.ellipse(-t.canopyRadiusX * 0.25, -t.canopyRadiusY * 0.35, t.canopyRadiusX * 0.38, t.canopyRadiusY * 0.22, -0.35, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.restore();
-        }
-    }
-
-    function drawSkimAngleIndicator(distToGround) {
-        const normRad = normalizeAngle(dragon.angle);
-        const angleDeg = normRad * 180 / Math.PI;
-        const absDeg = Math.abs(angleDeg);
-        const upsideDown = isUpsideDownOnBack(dragon.angle);
-        const isGood = !upsideDown && absDeg <= 26 && dragon.tuckAmount < 0.45;
-
-        ctx.save();
-        ctx.translate(dragon.x, GROUND_Y);
-
-        ctx.strokeStyle = isGood ? 'rgba(52, 211, 153, 0.85)' : 'rgba(251, 146, 60, 0.75)';
-        ctx.lineWidth = 4;
-        ctx.setLineDash([8, 6]);
-        ctx.beginPath();
-        ctx.moveTo(-60, -2);
-        ctx.lineTo(130, -2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.translate(0, -distToGround);
-        ctx.rotate(normRad);
-        ctx.strokeStyle = isGood ? '#34d399' : '#f87171';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(32, 0);
-        ctx.lineTo(95, 0);
-        ctx.stroke();
-
-        ctx.fillStyle = isGood ? '#34d399' : '#f87171';
-        ctx.beginPath();
-        ctx.moveTo(102, 0);
-        ctx.lineTo(90, -5);
-        ctx.lineTo(90, 5);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    function drawWing(isBackWing, dState, palette) {
-        const tuck = dState.tuckAmount;
-        ctx.save();
-
-        const anchorX = (isBackWing ? 5 : 4) + tuck * 4;
-        const anchorY = isBackWing ? -5 : -3;
-        ctx.translate(anchorX, anchorY);
-
-        const flap = Math.sin(dState.wingPhase + (isBackWing ? 0.45 : 0)) * 0.34 * (1 - tuck);
-        const openAngle = -0.32 + flap;
-        const tuckedAngle = isBackWing ? 0.06 : 0.14;
-        const currentAngle = openAngle + (tuckedAngle - openAngle) * tuck;
-
-        ctx.rotate(currentAngle);
-
-        const baseScale = isBackWing ? 0.86 : 1.0;
-        ctx.scale(baseScale, baseScale);
-
-        const tipX = -34 * (1 - tuck) + (-44) * tuck;
-        const tipY = -36 * (1 - tuck) + (-7) * tuck;
-        const midPeakX = -14 * (1 - tuck) + (-22) * tuck;
-        const midPeakY = -40 * (1 - tuck) + (-10) * tuck;
-        const scallop1X = -24 * (1 - tuck) + (-34) * tuck;
-        const scallop1Y = -16 * (1 - tuck) + (-2) * tuck;
-        const innerX = -15 * (1 - tuck) + (-24) * tuck;
-        const innerY = 4 * (1 - tuck) + 2 * tuck;
-
-        const wingGrad = ctx.createLinearGradient(0, 0, tipX, tipY);
-        if (isBackWing) {
-            wingGrad.addColorStop(0, palette.body3);
-            wingGrad.addColorStop(1, palette.body3);
-        } else {
-            wingGrad.addColorStop(0, palette.wing1);
-            wingGrad.addColorStop(0.65, palette.wing2);
-            wingGrad.addColorStop(1, palette.body2);
-        }
-
-        ctx.fillStyle = wingGrad;
-        ctx.strokeStyle = palette.body3;
-        ctx.lineWidth = 2.1;
-        ctx.lineJoin = 'round';
-
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(midPeakX, midPeakY, tipX, tipY);
-        ctx.quadraticCurveTo(scallop1X, scallop1Y, tipX + 6, tipY + 14 * (1 - tuck * 0.65));
-        ctx.quadraticCurveTo(innerX, innerY, -8, 4 * (1 - tuck * 0.5));
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.strokeStyle = isBackWing ? palette.body2 : '#fef3c7';
-        ctx.lineWidth = 2.6;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(0, 0);
-        ctx.quadraticCurveTo(midPeakX * 0.85, midPeakY * 0.85, tipX, tipY);
-        ctx.stroke();
-
-        const jointX = midPeakX * 0.72;
-        const jointY = midPeakY * 0.72;
-        ctx.fillStyle = '#fefce8';
-        ctx.beginPath();
-        ctx.moveTo(jointX, jointY);
-        ctx.lineTo(jointX + 4 - tuck * 6, jointY - 5 + tuck * 3);
-        ctx.lineTo(jointX - 3, jointY + 1);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.restore();
-    }
-
-    function drawDragonEntity(dState, palette, labelText = null, alpha = 1) {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-
-        const tuck = dState.tuckAmount;
-        const nowSec = performance.now() * 0.009;
-
-        const segCount = 14;
-        const tailPoints = [];
-
-        const baseOffset = 22 + tuck * 4;
-        const baseX = dState.x - Math.cos(dState.angle) * baseOffset;
-        const baseY = dState.y - Math.sin(dState.angle) * baseOffset;
-        tailPoints.push({ x: baseX, y: baseY, angle: dState.angle });
-
-        for (let i = 1; i <= segCount; i++) {
-            const histIdx = Math.min(i, dState.tailHistory.length - 1);
-            const histPt = dState.tailHistory[histIdx] || { x: dState.x, y: dState.y, angle: dState.angle };
-            const prevPt = tailPoints[i - 1];
-
-            const segLen = (8.8 - i * 0.24) * (1 + tuck * 0.14);
-            const targetX = histPt.x - Math.cos(histPt.angle) * (baseOffset + i * 6.5);
-            const targetY = histPt.y - Math.sin(histPt.angle) * (baseOffset + i * 6.5);
-            let dirAng = Math.atan2(targetY - prevPt.y, targetX - prevPt.x);
-
-            const waveAmp = (0.04 + i * 0.014) * (1 - tuck * 0.72);
-            dirAng += Math.sin(nowSec - i * 0.65) * waveAmp;
-
-            tailPoints.push({
-                x: prevPt.x + Math.cos(dirAng) * segLen,
-                y: prevPt.y + Math.sin(dirAng) * segLen,
-                angle: dirAng
-            });
-        }
-
-        for (let i = segCount; i >= 1; i--) {
-            const pt = tailPoints[i];
-            const prevPt = tailPoints[i - 1];
-            const t = i / segCount;
-            const radius = Math.max(2.6, 12.5 * (1 - t * 0.78));
-
-            if (i < segCount && i % 2 === 1) {
-                const perpAng = pt.angle + Math.PI * 0.5;
-                const spikeH = (7.5 - t * 4.5) * (1 - tuck * 0.35);
-                const leanBack = pt.angle - 0.35 * tuck;
-                const tipX = pt.x + Math.cos(perpAng) * (radius + spikeH) + Math.cos(leanBack) * 3;
-                const tipY = pt.y + Math.sin(perpAng) * (radius + spikeH) + Math.sin(leanBack) * 3;
-
-                ctx.fillStyle = palette.wing1;
-                ctx.beginPath();
-                ctx.moveTo(pt.x - Math.cos(pt.angle) * 3.5, pt.y - Math.sin(pt.angle) * 3.5);
-                ctx.lineTo(tipX, tipY);
-                ctx.lineTo(pt.x + Math.cos(pt.angle) * 3.5, pt.y + Math.sin(pt.angle) * 3.5);
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            ctx.strokeStyle = i % 2 === 0 ? palette.body2 : palette.body1;
-            ctx.lineWidth = radius * 1.9;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(prevPt.x, prevPt.y);
-            ctx.lineTo(pt.x, pt.y);
-            ctx.stroke();
-
-            ctx.fillStyle = '#fde68a';
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y + radius * 0.28, radius * 0.48, 0, Math.PI * 2);
-            ctx.fill();
-        }
-
-        const tipPt = tailPoints[segCount];
-        const preTipPt = tailPoints[segCount - 1];
-        const spearAngle = Math.atan2(tipPt.y - preTipPt.y, tipPt.x - preTipPt.x);
-        ctx.save();
-        ctx.translate(tipPt.x, tipPt.y);
-        ctx.rotate(spearAngle);
-
-        ctx.fillStyle = palette.wing1;
-        ctx.strokeStyle = palette.body3;
-        ctx.lineWidth = 1.6;
-        ctx.beginPath();
-        ctx.moveTo(-4, 0);
-        ctx.lineTo(4, -9);
-        ctx.lineTo(22, 0);
-        ctx.lineTo(4, 9);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.save();
-        ctx.translate(dState.x, dState.y);
-        ctx.rotate(dState.angle);
-
-        drawWing(true, dState, palette);
-
-        const stretchX = 1 + tuck * 0.24;
-        const squashY = 1 - tuck * 0.16;
-        ctx.save();
-        ctx.scale(stretchX, squashY);
-
-        ctx.fillStyle = palette.wing1;
-        ctx.strokeStyle = palette.body3;
-        ctx.lineWidth = 1.2;
-        const crestPositions = [-16, -8, 0, 8, 15];
-        for (let idx = 0; idx < crestPositions.length; idx++) {
-            const sx = crestPositions[idx];
-            const h = idx >= 3 ? 7.5 : 9;
-            const lean = tuck * 7.5;
-            const heightScale = 1 - tuck * 0.38;
-            ctx.beginPath();
-            ctx.moveTo(sx - 3.5, -11);
-            ctx.lineTo(sx - lean, -11 - h * heightScale);
-            ctx.lineTo(sx + 3.5, -11);
-            ctx.closePath();
-            ctx.fill();
-            ctx.stroke();
-        }
-
-        const bodyGrad = ctx.createLinearGradient(0, -15, 0, 15);
-        bodyGrad.addColorStop(0, palette.body1);
-        bodyGrad.addColorStop(0.55, palette.body2);
-        bodyGrad.addColorStop(1, palette.body3);
-        ctx.fillStyle = bodyGrad;
-        ctx.beginPath();
-        ctx.ellipse(0, 0, 27, 13.5, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath();
-        ctx.ellipse(2, 5.5, 20, 6.8, 0, 0, Math.PI);
-        ctx.fill();
-
-        ctx.fillStyle = palette.body3;
-        ctx.beginPath();
-        ctx.ellipse(-12 - tuck * 4, 11, 7.5, 3.6, -0.25, 0, Math.PI * 2);
-        ctx.ellipse(9 - tuck * 3, 10.5, 6.5, 3.2, -0.25, 0, Math.PI * 2);
-        ctx.fill();
-
-        const headOffsetX = 27 + tuck * 4;
-        ctx.fillStyle = palette.body1;
-        ctx.beginPath();
-        ctx.ellipse(headOffsetX, -2.5, 15.5, 10.5, -0.08, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.strokeStyle = '#fef3c7';
-        ctx.lineWidth = 3.5;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(headOffsetX - 7, -10);
-        ctx.lineTo(headOffsetX - 18 - tuck * 4, -19 + tuck * 5);
-        ctx.stroke();
-
-        const eyeX = headOffsetX + 2;
-        const eyeY = -4.5;
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.ellipse(eyeX, eyeY, 4.6, 4.6 * (1 - tuck * 0.42), 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = '#0f172a';
-        ctx.beginPath();
-        ctx.ellipse(eyeX + 1.5, eyeY, 2.3, 2.3 * (1 - tuck * 0.42), 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.restore();
-        drawWing(false, dState, palette);
-        ctx.restore();
-
-        if (labelText) {
-            ctx.save();
-            ctx.font = '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-            ctx.fillText(labelText, dState.x + 2, dState.y - 44);
-            ctx.fillStyle = palette.badge;
-            ctx.fillText(labelText, dState.x, dState.y - 46);
-            ctx.restore();
-        }
-
-        ctx.restore();
-    }
-
-    function drawWorld() {
-        ctx.save();
-
-        let shakeX = 0, shakeY = 0;
-        if (gameState.shakeTime > 0) {
-            shakeX = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
-            shakeY = (Math.random() - 0.5) * gameState.shakeIntensity * 2;
-        }
-
-        ctx.translate(width * 0.5 + shakeX, height * 0.5 + shakeY);
-        ctx.scale(camera.zoom, camera.zoom);
-        ctx.translate(-camera.x, -camera.y);
-
-        const halfWorldW = (width * 0.55) / camera.zoom;
-        const viewLeft = camera.x - halfWorldW;
-        const viewRight = camera.x + halfWorldW;
-
-        ctx.save();
-        ctx.font = '800 18px -apple-system, BlinkMacSystemFont, sans-serif';
-        ctx.textAlign = 'left';
-        for (const marker of gameState.altitudeMarkers) {
-            const my = -marker * PIXELS_PER_METER;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-            ctx.setLineDash([12, 12]);
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.moveTo(viewLeft, my);
-            ctx.lineTo(viewRight, my);
-            ctx.stroke();
-
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-            ctx.fillText(`▲ ${marker} м`, viewLeft + 30, my - 8);
-        }
-        ctx.restore();
-
-        const skimGrad = ctx.createLinearGradient(0, GROUND_Y - SKIM_ZONE_HEIGHT, 0, GROUND_Y);
-        skimGrad.addColorStop(0, 'rgba(52, 211, 153, 0)');
-        skimGrad.addColorStop(1, 'rgba(52, 211, 153, 0.22)');
-        ctx.fillStyle = skimGrad;
-        ctx.fillRect(viewLeft, GROUND_Y - SKIM_ZONE_HEIGHT, viewRight - viewLeft, SKIM_ZONE_HEIGHT);
-
-        const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, GROUND_Y + 600);
-        groundGrad.addColorStop(0, '#10b981');
-        groundGrad.addColorStop(0.06, '#059669');
-        groundGrad.addColorStop(0.25, '#065f46');
-        groundGrad.addColorStop(1, '#022c22');
-        ctx.fillStyle = groundGrad;
-        ctx.fillRect(viewLeft, GROUND_Y, viewRight - viewLeft, 800);
-
-        ctx.strokeStyle = '#6ee7b7';
-        ctx.lineWidth = 5;
-        ctx.beginPath();
-        const grassStep = 40;
-        const startGrassX = Math.floor(viewLeft / grassStep) * grassStep;
-        for (let gx = startGrassX; gx <= viewRight + grassStep; gx += grassStep) {
-            const gy = GROUND_Y + Math.sin(gx * 0.02) * 3;
-            if (gx === startGrassX) ctx.moveTo(gx, gy);
-            else ctx.lineTo(gx, gy);
-        }
-        ctx.stroke();
-
-        const distToGround = GROUND_Y - dragon.y;
-        if (gameState.status === 'playing' && distToGround > 0 && distToGround <= SKIM_ZONE_HEIGHT + 30) {
-            drawSkimAngleIndicator(distToGround);
-        }
-
-        drawTrees();
-
-        for (const r of windRings) {
-            ctx.save();
-            ctx.translate(r.x, r.y);
-            ctx.rotate(r.angle);
-            const pulseScale = 1 + Math.sin(r.pulse) * 0.08;
-            ctx.scale(pulseScale, pulseScale);
-
-            ctx.strokeStyle = r.triggered ? 'rgba(125, 211, 252, 0.3)' : '#38bdf8';
-            ctx.lineWidth = 6;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 16, r.radius, 0, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = '#e0f2fe';
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 10, r.radius * 0.78, 0, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-        }
-
-        for (const m of meats) {
-            if (m.collected) continue;
-            const bobY = Math.sin(m.bobOffset) * 5;
-            ctx.save();
-            ctx.translate(m.x, m.y + bobY);
-            ctx.rotate(m.tilt + Math.sin(m.bobOffset * 0.7) * 0.08);
-
-            const scale = m.isPrimeCut ? 1.2 : 1.0;
-            ctx.scale(scale, scale);
-
-            const glow = ctx.createRadialGradient(0, 0, 2, 0, 0, 32);
-            glow.addColorStop(0, 'rgba(74, 222, 128, 0.5)');
-            glow.addColorStop(0.6, 'rgba(251, 146, 60, 0.25)');
-            glow.addColorStop(1, 'rgba(251, 146, 60, 0)');
-            ctx.fillStyle = glow;
-            ctx.beginPath();
-            ctx.arc(0, 0, 32, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.fillStyle = '#fefce8';
-            ctx.strokeStyle = '#d6d3d1';
-            ctx.lineWidth = 1.5;
-            ctx.fillRect(-23, -3.5, 46, 7);
-            ctx.strokeRect(-23, -3.5, 46, 7);
-
-            ctx.beginPath();
-            ctx.arc(-23, -4, 4.5, 0, Math.PI * 2);
-            ctx.arc(-23, 4, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(23, -4, 4.5, 0, Math.PI * 2);
-            ctx.arc(23, 4, 4.5, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            const meatGrad = ctx.createLinearGradient(0, -14, 0, 14);
-            meatGrad.addColorStop(0, '#f87171');
-            meatGrad.addColorStop(0.5, '#dc2626');
-            meatGrad.addColorStop(1, '#991b1b');
-            ctx.fillStyle = meatGrad;
-            ctx.strokeStyle = '#fef3c7';
-            ctx.lineWidth = 2;
-
-            ctx.beginPath();
-            ctx.ellipse(0, 0, 15, 11.5, 0, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.strokeStyle = 'rgba(254, 243, 199, 0.7)';
-            ctx.lineWidth = 2;
-            ctx.lineCap = 'round';
-            ctx.beginPath();
-            ctx.moveTo(-7, -4);
-            ctx.quadraticCurveTo(0, -7, 7, -3);
-            ctx.stroke();
-
-            ctx.restore();
-        }
-
-        for (const b of bombs) {
-            if (b.exploded) continue;
-            ctx.save();
-            ctx.translate(b.x, b.y);
-            ctx.rotate(b.rot);
-
-            ctx.fillStyle = '#ef4444';
-            for (let i = 0; i < 8; i++) {
-                ctx.rotate(Math.PI / 4);
-                ctx.beginPath();
-                ctx.moveTo(-4, -b.radius + 2);
-                ctx.lineTo(0, -b.radius - 9);
-                ctx.lineTo(4, -b.radius + 2);
-                ctx.closePath();
-                ctx.fill();
-            }
-
-            ctx.fillStyle = '#1e293b';
-            ctx.strokeStyle = '#f87171';
-            ctx.lineWidth = 3;
-            ctx.beginPath();
-            ctx.arc(0, 0, b.radius, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.stroke();
-
-            ctx.fillStyle = '#ef4444';
-            ctx.beginPath();
-            ctx.arc(0, 0, 6, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-        }
-
-        for (const p of particles) {
-            const alpha = Math.max(0, p.life / p.maxLife);
-            ctx.fillStyle = p.color;
-            ctx.globalAlpha = alpha;
-            ctx.beginPath();
-            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
-            ctx.fill();
-        }
-        ctx.globalAlpha = 1;
-
-        if (mp.active) {
-            for (const rp of Object.values(mp.remotePlayers)) {
-                const palette = DRAGON_PALETTES[rp.paletteIndex % DRAGON_PALETTES.length];
-                const statusTag = rp.alive ? `${rp.name} (${Math.floor(rp.score)})` : `${rp.name} 💀`;
-                drawDragonEntity(rp, palette, statusTag, rp.alive ? 0.78 : 0.35);
-            }
-        }
-
-        const myPalette = DRAGON_PALETTES[mp.paletteIndex % DRAGON_PALETTES.length];
-        drawDragonEntity(dragon, myPalette, mp.active ? mp.playerName : null, 1);
-
-        ctx.textAlign = 'center';
-        for (const ft of floatingTexts) {
-            const alpha = Math.min(1, ft.life / (ft.maxLife * 0.4));
-            ctx.save();
-            ctx.globalAlpha = alpha;
-            ctx.font = `900 ${Math.round(18 * ft.scale)}px -apple-system, BlinkMacSystemFont, sans-serif`;
-            ctx.fillStyle = '#0f172a';
-            ctx.fillText(ft.text, ft.x + 2, ft.y + 2);
-            ctx.fillStyle = ft.color;
-            ctx.fillText(ft.text, ft.x, ft.y);
-            ctx.restore();
-        }
-
-        ctx.restore();
-    }
-
-    let lastTime = performance.now();
-
-    function gameLoop(now) {
-        const rawDt = (now - lastTime) / 1000;
-        lastTime = now;
-        const dt = Math.min(Math.max(rawDt, 0.001), 0.05);
-
-        if (gameState.status === 'playing') {
-            updatePhysics(dt);
-        } else if (gameState.status === 'menu') {
-            dragon.x += 180 * dt;
-            dragon.y = -240 + Math.sin(now * 0.0025) * 35;
-            dragon.angle = Math.cos(now * 0.0025) * 0.12;
-            dragon.tuckAmount = 0;
-            dragon.wingPhase += 6.5 * dt;
-            dragon.tailHistory.unshift({ x: dragon.x, y: dragon.y, angle: dragon.angle });
-            if (dragon.tailHistory.length > 15) dragon.tailHistory.pop();
-            camera.zoom = width < 768 ? 0.36 : 0.46;
-            camera.x = dragon.x + (width * 0.32) / camera.zoom;
-            camera.y = -240;
-        }
-
-        const currentMeters = Math.max(0, -dragon.y / PIXELS_PER_METER);
-        drawBackground(currentMeters);
-        drawWorld();
-
-        requestAnimationFrame(gameLoop);
-    }
-
-    window.addEventListener('keydown', (e) => {
-        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = true;
-        if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = true;
-        if (e.code === 'Space') {
-            e.preventDefault();
-            keys.tuck = true;
-        }
-        if (e.code === 'KeyR' && gameState.status === 'playing') {
-            startGame(mp.active);
-        }
-    });
-
-    window.addEventListener('keyup', (e) => {
-        if (e.code === 'ArrowLeft' || e.code === 'KeyA') keys.left = false;
-        if (e.code === 'ArrowRight' || e.code === 'KeyD') keys.right = false;
-        if (e.code === 'Space') keys.tuck = false;
-    });
-
-    const activeTouchesByKey = { left: new Set(), right: new Set(), tuck: new Set() };
-
-    function syncKeyFromTouches(keyName) {
-        keys[keyName] = activeTouchesByKey[keyName].size > 0;
-        const btnMap = {
-            left: document.getElementById('touchLeft'),
-            right: document.getElementById('touchRight'),
-            tuck: document.getElementById('touchTuck')
-        };
-        const btn = btnMap[keyName];
-        if (btn) btn.classList.toggle('active', keys[keyName]);
-    }
-
-    function bindPad(btnId, keyName) {
-        const btn = document.getElementById(btnId);
-        if (!btn) return;
-
-        btn.addEventListener('touchstart', (e) => {
-            e.preventDefault();
-            sound.init();
-            sound.resume();
-            for (const t of e.changedTouches) activeTouchesByKey[keyName].add(t.identifier);
-            syncKeyFromTouches(keyName);
-        }, { passive: false });
-
-        const removeTouches = (e) => {
-            e.preventDefault();
-            for (const t of e.changedTouches) activeTouchesByKey[keyName].delete(t.identifier);
-            syncKeyFromTouches(keyName);
-        };
-
-        btn.addEventListener('touchend', removeTouches, { passive: false });
-        btn.addEventListener('touchcancel', removeTouches, { passive: false });
-
-        btn.addEventListener('mousedown', (e) => {
-            e.preventDefault();
-            sound.init();
-            sound.resume();
-            activeTouchesByKey[keyName].add('mouse');
-            syncKeyFromTouches(keyName);
-        });
-
-        const releaseMouse = () => {
-            activeTouchesByKey[keyName].delete('mouse');
-            syncKeyFromTouches(keyName);
-        };
-        btn.addEventListener('mouseup', releaseMouse);
-        btn.addEventListener('mouseleave', releaseMouse);
-    }
-
-    bindPad('touchLeft', 'left');
-    bindPad('touchRight', 'right');
-    bindPad('touchTuck', 'tuck');
-
-    function bindActionButton(btn, handler) {
-        if (!btn) return;
-        let lastTriggerTime = 0;
-        const trigger = () => {
-            const now = Date.now();
-            if (now - lastTriggerTime < 280) return;
-            lastTriggerTime = now;
-            handler();
-        };
-        btn.addEventListener('touchend', trigger, { passive: true });
-        btn.addEventListener('pointerup', trigger);
-        btn.addEventListener('click', trigger);
-    }
-
-    bindActionButton(btnStart, () => startGame(false));
-    bindActionButton(btnPlayAgain, () => startGame(mp.active));
-    bindActionButton(btnRestartHud, () => startGame(mp.active));
-    bindActionButton(document.getElementById('btnCreateRoom'), createMultiplayerRoom);
-    bindActionButton(document.getElementById('btnJoinRoom'), joinMultiplayerRoom);
-
-    bindActionButton(btnBackToMenu, () => {
-        leaveMultiplayerRoom();
-        gameState.status = 'menu';
-        gameOverScreen.classList.add('hidden', 'is-hidden-screen');
-        gameOverScreen.classList.remove('is-visible-screen');
-        startScreen.classList.remove('hidden', 'is-hidden-screen');
-        startScreen.classList.add('is-visible-screen');
-    });
-
-    bindActionButton(btnSound, () => {
-        unlockIOSAudio();
-        sound.enabled = !sound.enabled;
-        btnSound.textContent = sound.enabled ? '🔊' : '🔇';
-        if (!sound.enabled) sound.updateWind(0, false, false);
-    });
-
-    // Запускаем игровой цикл сразу и параллельно подключаем Firebase
-    requestAnimationFrame(gameLoop);
-    initFirebaseSafely();
-})();
+  }
+
+  window.DragonNetBridge = {
+    isConfigured: true,
+    createRoom,
+    joinRoom,
+    subscribeRoom,
+    updateRoomState,
+    playNopeTransaction
+  };
 </script>
-                    } else {
-                        const rp = mp.remotePlayers[pid];
-                        rp.name = pdata.name || rp.name;
-                        rp.paletteIndex = pdata.paletteIndex ?? rp.paletteIndex;
-                        rp.targetX = pdata.x ?? rp.targetX;
-                        rp.targetY = pdata.y ?? rp.targetY;
-                        rp.targetAngle
+
+<!-- ===================================================================== -->
+<!-- ОСНОВНАЯ ЛОГИКА ИГРЫ И ВИЗУАЛЬНЫЕ КАРТОЧКИ                             -->
+<!-- ===================================================================== -->
+<script>
+const CARD_DEFS = {
+  exploding: {
+    type: "exploding",
+    name: "Огненный Дракончик",
+    theme: "theme-exploding",
+    desc: "БАБАХ! Вы выбываете, если не сыграете Огнеупорный щит.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#ff9e00"/><path d="M50 12 L62 34 L84 26 L70 48 L88 64 L64 68 L68 90 L50 74 L32 90 L36 68 L12 64 L30 48 L16 26 L38 34 Z" fill="#ff3d00"/><circle cx="41" cy="50" r="5" fill="#fff"/><circle cx="59" cy="50" r="5" fill="#fff"/><circle cx="41" cy="50" r="2.5" fill="#1a0500"/><circle cx="59" cy="50" r="2.5" fill="#1a0500"/></svg>`
+  },
+  defuse: {
+    type: "defuse",
+    name: "Огнеупорный щит",
+    theme: "theme-defuse",
+    desc: "Спасает от взрыва! Спрячьте Дракончика обратно в колоду.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L84 24 V52 C84 73 68 86 50 92 C32 86 16 73 16 52 V24 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="4"/><path d="M50 22 L72 32 V51 C72 65 62 75 50 80 C38 75 28 65 28 51 V32 Z" fill="#065f46"/><path d="M38 51 L47 60 L64 41" fill="none" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  },
+  attack: {
+    type: "attack",
+    name: "Рёв дракона",
+    theme: "theme-attack",
+    desc: "Не берите карту! Следующий игрок делает 2 хода подряд.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 72 L76 18 L84 26 L30 80 Z" fill="#fed7aa"/><path d="M78 72 L24 18 L16 26 L70 80 Z" fill="#fdba74"/><circle cx="50" cy="50" r="16" fill="#ea580c" stroke="#fff" stroke-width="3"/></svg>`
+  },
+  skip: {
+    type: "skip",
+    name: "Улететь",
+    theme: "theme-skip",
+    desc: "Немедленно завершите ваш ход, не беря карту из колоды.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M15 58 C25 25 55 20 85 28 C68 42 62 55 68 72 C52 62 35 64 15 58 Z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="3"/><path d="M28 68 L74 36" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/></svg>`
+  },
+  seethefuture: {
+    type: "seethefuture",
+    name: "Око провидца",
+    theme: "theme-seethefuture",
+    desc: "Подсмотрите 3 верхние карты колоды.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M10 50 Q50 14 90 50 Q50 86 10 50 Z" fill="#f3e8ff" stroke="#c084fc" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="#7e22ce"/><circle cx="50" cy="50" r="7" fill="#1e1b4b"/><circle cx="44" cy="44" r="3" fill="#fff"/></svg>`
+  },
+  shuffle: {
+    type: "shuffle",
+    name: "Вихрь хвостов",
+    theme: "theme-shuffle",
+    desc: "Тщательно перемешайте колоду.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M24 35 H68 L58 24 M76 65 H32 L42 76" fill="none" stroke="#fef08a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="#eab308"/></svg>`
+  },
+  favor: {
+    type: "favor",
+    name: "Дань дракону",
+    theme: "theme-favor",
+    desc: "Заставьте любого соперника отдать вам 1 карту.",
+    svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 82,42 50,86 18,42" fill="#fb7185" stroke="#ffe4e6" stroke-width="3"/><polygon points="50,14 66,42 50,86 34,42" fill="#f43f5e"/></svg>`
+  },
+  nope: {
+    type: "nope",
+    name: "Магический барьер",
+    theme: "theme-nope",
+    desc: "НЕЕТЬ! Отменяет действие соперника в любой момент.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="none" stroke="#f5d0fe" stroke-width="8"/><line x1="26" y1="26" x2="74" y2="74" stroke="#f5d0fe" stroke-width="8" stroke-linecap="round"/></svg>`
+  },
+  dragon_ruby: {
+    type: "dragon_ruby",
+    name: "Рубиновый дракон",
+    theme: "theme-dragon-ruby",
+    isCombo: true,
+    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#dc2626"/><path d="M35 30 L28 14 L44 24 Z M65 30 L72 14 L56 24 Z" fill="#fca5a5"/><circle cx="40" cy="48" r="4" fill="#fef08a"/><circle cx="60" cy="48" r="4" fill="#fef08a"/><path d="M40 64 Q50 72 60 64" fill="none" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/></svg>`
+  },
+  dragon_emerald: {
+    type: "dragon_emerald",
+    name: "Изумрудный дракон",
+    theme: "theme-dragon-emerald",
+    isCombo: true,
+    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#16a34a"/><path d="M32 32 L22 18 L42 25 Z M68 32 L78 18 L58 25 Z" fill="#86efac"/><circle cx="40" cy="48" r="4" fill="#fff"/><circle cx="60" cy="48" r="4" fill="#fff"/><path d="M42 65 H58" stroke="#bbf7d0" stroke-width="3" stroke-linecap="round"/></svg>`
+  },
+  dragon_sapphire: {
+    type: "dragon_sapphire",
+    name: "Сапфировый дракон",
+    theme: "theme-dragon-sapphire",
+    isCombo: true,
+    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#2563eb"/><path d="M50 14 L56 28 L44 28 Z" fill="#93c5fd"/><circle cx="40" cy="48" r="4" fill="#fde047"/><circle cx="60" cy="48" r="4" fill="#fde047"/><path d="M39 63 Q50 57 61 63" fill="none" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/></svg>`
+  },
+  dragon_amber: {
+    type: "dragon_amber",
+    name: "Янтарный дракон",
+    theme: "theme-dragon-amber",
+    isCombo: true,
+    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#d97706"/><circle cx="40" cy="48" r="4" fill="#fff"/><circle cx="60" cy="48" r="4" fill="#fff"/><polygon points="45,58 55,58 50,66" fill="#fef3c7"/></svg>`
+  }
+};
+
+// --- ЗВУКОВЫЕ ЭФФЕКТЫ (Web Audio API) ---
+let soundEnabled = true;
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+function playTone(freq, type = "sine", duration = 0.14, gainVal = 0.08) {
+  if (!soundEnabled) return;
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  gain.gain.setValueAtTime(gainVal, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  document.getElementById("sound-btn").textContent = soundEnabled ? "🔊 Звук" : "🔇 Без звука";
+}
+
+// --- СОСТОЯНИЕ ИГРЫ ---
+let gameState = {
+  mode: "local",
+  roomCode: null,
+  myId: "human",
+  isHost: true,
+  players: [],
+  deck: [],
+  discard: [],
+  turnIndex: 0,
+  turnsRemaining: 1,
+  selectedIndices: [],
+  logs: [],
+  active: false
+};
+
+function flashScreen(color) {
+  const el = document.getElementById("fx-flash");
+  el.style.background = color;
+  el.style.opacity = "0.42";
+  setTimeout(() => { el.style.opacity = "0"; }, 280);
+}
+
+function addLog(msg) {
+  gameState.logs.unshift(msg);
+  if (gameState.logs.length > 30) gameState.logs.pop();
+  const box = document.getElementById("log-box");
+  if (box) {
+    box.innerHTML = gameState.logs.map(l => `<div class="log-entry">• ${l}</div>`).join("");
+  }
+}
+
+function switchModeTab(tab) {
+  document.getElementById("tab-local").classList.toggle("active", tab === "local");
+  document.getElementById("tab-online").classList.toggle("active", tab === "online");
+  document.getElementById("panel-local").style.display = tab === "local" ? "block" : "none";
+  document.getElementById("panel-online").style.display = tab === "online" ? "block" : "none";
+}
+
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+}
+
+function openModal(id) { document.getElementById(id).classList.add("open"); }
+function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+function returnToMenu() {
+  gameState.active = false;
+  showScreen("lobby-screen");
+}
+
+// --- СОЗДАНИЕ КОЛОДЫ ---
+function shuffleArray(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function buildDeckAndDeal(players) {
+  const actionPool = [
+    "attack", "attack", "attack",
+    "skip", "skip", "skip", "skip",
+    "seethefuture", "seethefuture", "seethefuture", "seethefuture",
+    "shuffle", "shuffle", "shuffle",
+    "favor", "favor", "favor",
+    "nope", "nope", "nope",
+    "dragon_ruby", "dragon_ruby", "dragon_ruby", "dragon_ruby",
+    "dragon_emerald", "dragon_emerald", "dragon_emerald", "dragon_emerald",
+    "dragon_sapphire", "dragon_sapphire", "dragon_sapphire", "dragon_sapphire",
+    "dragon_amber", "dragon_amber", "dragon_amber", "dragon_amber"
+  ];
+  shuffleArray(actionPool);
+
+  players.forEach(p => {
+    p.hand = ["defuse"];
+    for (let i = 0; i < 4; i++) {
+      p.hand.push(actionPool.pop());
+    }
+    p.alive = true;
+  });
+
+  const extraDefuses = Math.max(1, 5 - players.length);
+  for (let i = 0; i < extraDefuses; i++) actionPool.push("defuse");
+  for (let i = 0; i < players.length - 1; i++) actionPool.push("exploding");
+
+  return shuffleArray(actionPool);
+}
+
+// --- ЛОКАЛЬНЫЙ ЗАПУСК (С БОТАМИ) ---
+function startLocalGame() {
+  const myName = document.getElementById("local-player-name").value.trim() || "Игрок";
+  const botCount = parseInt(document.getElementById("bot-count").value, 10);
+  const botNames = ["Игнис (Бот)", "Азура (Бот)", "Пиро (Бот)"];
+
+  const players = [{ id: "human", name: myName, isBot: false, hand: [], alive: true }];
+  for (let i = 0; i < botCount; i++) {
+    players.push({ id: `bot_${i}`, name: botNames[i], isBot: true, hand: [], alive: true });
+  }
+
+  gameState = {
+    mode: "local",
+    roomCode: null,
+    myId: "human",
+    isHost: true,
+    players,
+    deck: buildDeckAndDeal(players),
+    discard: [],
+    turnIndex: 0,
+    turnsRemaining: 1,
+    selectedIndices: [],
+    logs: [],
+    active: true
+  };
+
+  showScreen("game-screen");
+  addLog(`Партия началась! Участников: ${players.length}.`);
+  renderTable();
+}
+
+// --- ОНЛАЙН-ЛОББИ (FIREBASE) ---
+let lobbyPlayersMap = {};
+
+async function handleCreateRoom() {
+  const name = document.getElementById("online-player-name").value.trim() || "Хост";
+  const code = Math.random().toString(36).substring(2, 6).toUpperCase();
+  try {
+    const uid = await window.DragonNetBridge.createRoom(code, name);
+    gameState.mode = "online";
+    gameState.roomCode = code;
+    gameState.myId = uid;
+    gameState.isHost = true;
+
+    document.getElementById("online-room-box").style.display = "block";
+    document.getElementById("display-room-code").textContent = code;
+    document.getElementById("start-online-btn").style.display = "block";
+    document.getElementById("wait-host-msg").style.display = "none";
+
+    window.DragonNetBridge.subscribeRoom(code, uid, onOnlineRoomUpdate);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+async function handleJoinRoom() {
+  const name = document.getElementById("online-player-name").value.trim() || "Гость";
+  const code = document.getElementById("join-code-input").value.trim().toUpperCase();
+  if (code.length < 4) return alert("Введите 4-значный код комнаты.");
+  try {
+    const uid = await window.DragonNetBridge.joinRoom(code, name);
+    gameState.mode = "online";
+    gameState.roomCode = code;
+    gameState.myId = uid;
+    gameState.isHost = false;
+
+    document.getElementById("online-room-box").style.display = "block";
+    document.getElementById("display-room-code").textContent = code;
+    document.getElementById("start-online-btn").style.display = "none";
+    document.getElementById("wait-host-msg").style.display = "block";
+
+    window.DragonNetBridge.subscribeRoom(code, uid, onOnlineRoomUpdate);
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function copyRoomCode() {
+  const code = document.getElementById("display-room-code").textContent;
+  navigator.clipboard.writeText(code);
+  playTone(620, "triangle", 0.1);
+}
+
+function onOnlineRoomUpdate(data) {
+  lobbyPlayersMap = data.players || {};
+  const listEl = document.getElementById("online-players-list");
+  const entries = Object.entries(lobbyPlayersMap).sort((a, b) => a[1].order - b[1].order);
+  listEl.innerHTML = entries.map(([uid, p]) =>
+    `<li><span>🐉 ${p.name} ${uid === data.meta.hostUid ? "(Хост)" : ""}</span><span>${p.online ? "🟢 В сети" : "⚪ Оффлайн"}</span></li>`
+  ).join("");
+
+  if (data.meta.status === "playing") {
+    gameState.active = true;
+    showScreen("game-screen");
+    gameState.players = entries.map(([uid, p]) => ({
+      id: uid,
+      name: p.name,
+      isBot: false,
+      alive: p.alive,
+      hand: uid === data.uid ? (data.myHand || []) : new Array(p.cardCount || 0).fill("back")
+    }));
+    const activeIdx = gameState.players.findIndex(p => p.id === data.meta.turnUid);
+    gameState.turnIndex = activeIdx >= 0 ? activeIdx : 0;
+    gameState.turnsRemaining = data.meta.turnsRemaining || 1;
+    if (data.meta.discardTop) gameState.discard = [data.meta.discardTop];
+    if (data.meta.lastLog && gameState.logs[0] !== data.meta.lastLog) addLog(data.meta.lastLog);
+    renderTable(data.meta.deckCount);
+  }
+}
+
+async function startOnlineMatch() {
+  if (!gameState.isHost || !gameState.roomCode) return;
+  const entries = Object.entries(lobbyPlayersMap).sort((a, b) => a[1].order - b[1].order);
+  if (entries.length < 2) {
+    return alert("Для онлайн-партии нужно минимум 2 игрока в комнате.");
+  }
+
+  const players = entries.map(([uid, p]) => ({ id: uid, name: p.name, hand: [], alive: true }));
+  const deck = buildDeckAndDeal(players);
+
+  const updates = {
+    "meta/status": "playing",
+    "meta/turnUid": players[0].id,
+    "meta/turnsRemaining": 1,
+    "meta/deckCount": deck.length,
+    "meta/lastLog": "Хост запустил партию! Карты розданы, удачи!",
+    "secretDeck": { hostUid: gameState.myId, cards: deck }
+  };
+
+  players.forEach(p => {
+    updates[`hands/${p.id}`] = p.hand;
+    updates[`players/${p.id}/cardCount`] = p.hand.length;
+    updates[`players/${p.id}/alive`] = true;
+  });
+
+  await window.DragonNetBridge.updateRoomState(gameState.roomCode, updates);
+}
+
+function triggerNopeReaction() {
+  playTone(260, "sawtooth", 0.25);
+  if (gameState.mode === "online" && gameState.roomCode) {
+    const me = gameState.players.find(p => p.id === gameState.myId);
+    window.DragonNetBridge.playNopeTransaction(gameState.roomCode, me ? me.name : "Игрок");
+  }
+}
+
+// --- ОТРИСОВКА СТОЛА И РУКИ ---
+function createCardElement(type, index = -1, isSelected = false) {
+  const def = CARD_DEFS[type] || CARD_DEFS.dragon_ruby;
+  const div = document.createElement("div");
+  div.className = `game-card ${def.theme} ${isSelected ? "selected" : ""}`;
+  div.innerHTML = `
+    <div class="card-header">
+      <span>${def.name}</span>
+    </div>
+    <div class="card-art">${def.svg}</div>
+    <div class="card-desc">${def.desc}</div>
+  `;
+  if (index >= 0) {
+    div.onclick = () => onHandCardClick(index);
+  }
+  return div;
+}
+
+function renderTable(overrideDeckCount = null) {
+  const currentPlayer = gameState.players[gameState.turnIndex];
+  const isMyTurn = currentPlayer && currentPlayer.id === gameState.myId;
+
+  const oppBar = document.getElementById("opponents-bar");
+  oppBar.innerHTML = "";
+  gameState.players.forEach((p, idx) => {
+    if (p.id === gameState.myId) return;
+    const seat = document.createElement("div");
+    seat.className = `opponent-seat ${idx === gameState.turnIndex ? "active-turn" : ""} ${!p.alive ? "eliminated" : ""}`;
+    const miniCards = Array.from({ length: Math.min(p.hand.length, 8) })
+      .map(() => `<span class="mini-card"></span>`).join("");
+    seat.innerHTML = `
+      <div class="seat-name">
+        <span>${p.alive ? "🐉" : "💥"} ${p.name}</span>
+        <span>${p.hand.length} карт</span>
+      </div>
+      <div class="seat-cards"><div class="mini-card-icons">${miniCards}</div></div>
+    `;
+    oppBar.appendChild(seat);
+  });
+
+  const deckCount = overrideDeckCount !== null ? overrideDeckCount : gameState.deck.length;
+  document.getElementById("deck-count").textContent = deckCount;
+  const aliveCount = gameState.players.filter(p => p.alive).length;
+  const bombsLeft = Math.max(0, aliveCount - 1);
+  const risk = deckCount > 0 ? Math.min(100, Math.round((bombsLeft / deckCount) * 100)) : 0;
+  document.getElementById("risk-meter").textContent = `Риск взрыва: ${risk}%`;
+
+  const discardEl = document.getElementById("discard-pile");
+  discardEl.innerHTML = "";
+  if (gameState.discard.length > 0) {
+    const topDiscard = gameState.discard[gameState.discard.length - 1];
+    discardEl.appendChild(createCardElement(topDiscard));
+  } else {
+    discardEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.85rem">Сброс пуст</span>`;
+  }
+
+  document.getElementById("turn-banner").textContent = isMyTurn
+    ? "🔥 Ваш ход!"
+    : `⏳ Ходит: ${currentPlayer ? currentPlayer.name : "..."}`;
+  document.getElementById("turns-left-pill").textContent = `Осталось взять карт: ${gameState.turnsRemaining}`;
+
+  const me = gameState.players.find(p => p.id === gameState.myId);
+  const handEl = document.getElementById("hand-container");
+  handEl.innerHTML = "";
+  if (me && me.alive) {
+    me.hand.forEach((cardType, idx) => {
+      const isSel = gameState.selectedIndices.includes(idx);
+      handEl.appendChild(createCardElement(cardType, idx, isSel));
+    });
+  }
+
+  const comboBtn = document.getElementById("play-combo-btn");
+  if (isMyTurn && gameState.selectedIndices.length === 2 && me) {
+    const c1 = me.hand[gameState.selectedIndices[0]];
+    const c2 = me.hand[gameState.selectedIndices[1]];
+    comboBtn.style.display = (c1 === c2 && CARD_DEFS[c1]?.isCombo) ? "inline-block" : "none";
+  } else {
+    comboBtn.style.display = "none";
+  }
+}
+
+// --- ДЕЙСТВИЯ ИГРОКА ---
+function onHandCardClick(index) {
+  const currentPlayer = gameState.players[gameState.turnIndex];
+  if (!currentPlayer || currentPlayer.id !== gameState.myId) {
+    addLog("Сейчас не ваш ход!");
+    return;
+  }
+
+  const cardType = currentPlayer.hand[index];
+  const def = CARD_DEFS[cardType];
+
+  if (cardType === "defuse" || cardType === "nope") {
+    addLog(`Карта «${def.name}» срабатывает автоматически при защите!`);
+    return;
+  }
+
+  if (def.isCombo) {
+    const pos = gameState.selectedIndices.indexOf(index);
+    if (pos >= 0) {
+      gameState.selectedIndices.splice(pos, 1);
+    } else {
+      if (gameState.selectedIndices.length >= 2) gameState.selectedIndices.shift();
+      gameState.selectedIndices.push(index);
+    }
+    playTone(520, "sine", 0.08);
+    renderTable();
+    return;
+  }
+
+  gameState.selectedIndices = [];
+  executeCardPlay(currentPlayer, index);
+}
+
+function playSelectedCombo() {
+  const me = gameState.players[gameState.turnIndex];
+  if (!me || me.id !== gameState.myId || gameState.selectedIndices.length !== 2) return;
+
+  const sorted = [...gameState.selectedIndices].sort((a, b) => b - a);
+  const cardType = me.hand[sorted[0]];
+  sorted.forEach(i => {
+    gameState.discard.push(me.hand.splice(i, 1)[0]);
+  });
+  gameState.selectedIndices = [];
+  playTone(660, "triangle", 0.18);
+  addLog(`${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}»!`);
+  promptTargetSelection("Выберите соперника для кражи случайной карты", (target) => {
+    if (target.hand.length > 0) {
+      const randIdx = Math.floor(Math.random() * target.hand.length);
+      const stolen = target.hand.splice(randIdx, 1)[0];
+      me.hand.push(stolen);
+      addLog(`${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`);
+    }
+    renderTable();
+  });
+}
+
+function executeCardPlay(player, handIndex) {
+  const cardType = player.hand.splice(handIndex, 1)[0];
+  gameState.discard.push(cardType);
+  playTone(580, "triangle", 0.15);
+
+  if (cardType === "skip") {
+    addLog(`${player.name} использует «Улететь» и пропускает взятие карты.`);
+    endSingleTurn(false);
+  } else if (cardType === "attack") {
+    addLog(`${player.name} издаёт «Рёв дракона»! Следующий игрок ходит дважды.`);
+    const nextTurns = gameState.turnsRemaining > 1 ? gameState.turnsRemaining + 2 : 2;
+    advanceTurnIndex();
+    gameState.turnsRemaining = nextTurns;
+    renderTable();
+    scheduleBotIfNeeded();
+  } else if (cardType === "shuffle") {
+    shuffleArray(gameState.deck);
+    addLog(`${player.name} запускает «Вихрь хвостов» — колода перемешана!`);
+    renderTable();
+  } else if (cardType === "seethefuture") {
+    addLog(`${player.name} заглядывает в «Око провидца».`);
+    if (player.id === gameState.myId) {
+      const top3 = gameState.deck.slice(0, 3);
+      const row = document.getElementById("future-cards-row");
+      row.innerHTML = "";
+      top3.forEach(t => row.appendChild(createCardElement(t)));
+      openModal("future-modal");
+    }
+    renderTable();
+  } else if (cardType === "favor") {
+    addLog(`${player.name} требует «Дань дракону»!`);
+    if (player.id === gameState.myId) {
+      promptTargetSelection("С кого потребовать карту?", (target) => {
+        if (target.hand.length > 0) {
+          const idx = Math.floor(Math.random() * target.hand.length);
+          const gifted = target.hand.splice(idx, 1)[0];
+          player.hand.push(gifted);
+          addLog(`${target.name} отдал(а) карту «${CARD_DEFS[gifted].name}».`);
+        }
+        renderTable();
+      });
+    } else {
+      const targets = gameState.players.filter(p => p.alive && p.id !== player.id && p.hand.length > 0);
+      if (targets.length > 0) {
+        const t = targets[Math.floor(Math.random() * targets.length)];
+        const gifted = t.hand.splice(Math.floor(Math.random() * t.hand.length), 1)[0];
+        player.hand.push(gifted);
+        addLog(`${t.name} отдал(а) карту игроку ${player.name}.`);
+      }
+      renderTable();
+    }
+  }
+}
+
+function promptTargetSelection(title, onSelect) {
+  const aliveTargets = gameState.players.filter(p => p.alive && p.id !== gameState.myId && p.hand.length > 0);
+  if (aliveTargets.length === 0) {
+    addLog("У соперников нет карт для кражи.");
+    renderTable();
+    return;
+  }
+  document.getElementById("target-modal-title").textContent = title;
+  const list = document.getElementById("target-btn-list");
+  list.innerHTML = "";
+  aliveTargets.forEach(t => {
+    const btn = document.createElement("button");
+    btn.className = "btn-primary";
+    btn.textContent = `🐉 ${t.name} (карт: ${t.hand.length})`;
+    btn.onclick = () => {
+      closeModal("target-modal");
+      onSelect(t);
+    };
+    list.appendChild(btn);
+  });
+  openModal("target-modal");
+}
+
+function handleDrawClick() {
+  const currentPlayer = gameState.players[gameState.turnIndex];
+  if (!currentPlayer || currentPlayer.id !== gameState.myId || !gameState.active) return;
+  drawCardForPlayer(currentPlayer);
+}
+
+function drawCardForPlayer(player) {
+  if (gameState.deck.length === 0) return;
+  const drawn = gameState.deck.shift();
+  playTone(420, "sine", 0.12);
+
+  if (drawn === "exploding") {
+    const defuseIdx = player.hand.indexOf("defuse");
+    if (defuseIdx >= 0) {
+      player.hand.splice(defuseIdx, 1);
+      gameState.discard.push("defuse");
+      flashScreen("#10b981");
+      playTone(740, "triangle", 0.3);
+      addLog(`🛡️ ${player.name} вытянул Огненного Дракончика и спасся Огнеупорным щитом!`);
+
+      if (player.id === gameState.myId) {
+        renderTable();
+        openModal("defuse-modal");
+        return;
+      } else {
+        const pos = Math.floor(Math.random() * (gameState.deck.length + 1));
+        gameState.deck.splice(pos, 0, "exploding");
+        endSingleTurn(true);
+        return;
+      }
+    } else {
+      player.alive = false;
+      gameState.discard.push("exploding");
+      flashScreen("#ff2a00");
+      playTone(130, "sawtooth", 0.5, 0.15);
+      addLog(`💥 БУМ! ${player.name} взорвался и выбыл из игры!`);
+      checkVictoryOrContinue();
+      return;
+    }
+  } else {
+    player.hand.push(drawn);
+    addLog(`${player.name} взял(а) карту из колоды.`);
+    endSingleTurn(true);
+  }
+}
+
+function insertExplodingDragon(position) {
+  closeModal("defuse-modal");
+  const clamped = Math.max(0, Math.min(gameState.deck.length, position));
+  gameState.deck.splice(clamped, 0, "exploding");
+  addLog("Огненный Дракончик тайно возвращён в колоду...");
+  endSingleTurn(true);
+}
+
+function endSingleTurn(wasDraw) {
+  gameState.turnsRemaining--;
+  if (gameState.turnsRemaining <= 0) {
+    advanceTurnIndex();
+    gameState.turnsRemaining = 1;
+  }
+  renderTable();
+  scheduleBotIfNeeded();
+}
+
+function advanceTurnIndex() {
+  const total = gameState.players.length;
+  for (let i = 1; i <= total; i++) {
+    const next = (gameState.turnIndex + i) % total;
+    if (gameState.players[next].alive) {
+      gameState.turnIndex = next;
+      return;
+    }
+  }
+}
+
+function checkVictoryOrContinue() {
+  const alive = gameState.players.filter(p => p.alive);
+  if (alive.length <= 1) {
+    gameState.active = false;
+    const winner = alive[0];
+    document.getElementById("gameover-title").textContent =
+      winner && winner.id === gameState.myId ? "🏆 Вы победили!" : "💥 Игра окончена";
+    document.getElementById("gameover-desc").textContent =
+      winner ? `Победитель партии: ${winner.name}!` : "Никого не осталось в живых.";
+    renderTable();
+    openModal("gameover-modal");
+    return;
+  }
+  advanceTurnIndex();
+  gameState.turnsRemaining = 1;
+  renderTable();
+  scheduleBotIfNeeded();
+}
+
+// --- ЛОГИКА AI-БОТОВ ---
+function scheduleBotIfNeeded() {
+  if (!gameState.active || gameState.mode !== "local") return;
+  const current = gameState.players[gameState.turnIndex];
+  if (!current || !current.isBot || !current.alive) return;
+
+  setTimeout(() => {
+    if (!gameState.active) return;
+    const playableIdx = current.hand.findIndex(c => ["seethefuture", "shuffle", "skip", "attack"].includes(c));
+    if (playableIdx >= 0 && Math.random() < 0.45) {
+      executeCardPlay(current, playableIdx);
+      return;
+    }
+    drawCardForPlayer(current);
+  }, 1100);
+}
+</script>
+</body>
+</html>
