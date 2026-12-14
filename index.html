@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=1x-mWjXZE-EXLrPJXSjeaYQ1AQIE21av-CMjAxpWJasJcvU6pV8wNEjQvyPzbGHQ6SyoK0SqnOxQsJxtC74ic4xB9OCnCP3atynX9LtvU1p61ovdwOisNyitpI3UK_JEMva-a9eHGZaFgyjTUjidNOAwlN8lu-YnGdBMKUyYN5kdjvyBMbA62Z6ltsK1exrQ4G7H8MKtQlC4QNBsvts7QWX2W5poUz7xVlOS0D1QPQDRfdawAR8ea7Fy9q4HT9RuNf0NcOEDvZifwG0WFJeLHPW40NyNPvitXf3YOHIVktvR6OtZYETevbVCML71aCCV" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=HvIW6NBVdIJMFT7jaJWbVJyfG9ZnoGXdubZsWVKQgheJ6kIAQXJy9VxEklF8WWGTQOxaSUhv7Zs-PRChOCyEEW4kDOve_F0CWYF-Zlt6NJJDcgp_dKk2ov_7k0LGIjXLecgPrLNOZMaG-SAzoBzq4LmuiQbLFchKPC2bjZm9O2l_-NJ1EFMeHmiKM8f1blJGuJ6smx3kJ8Lqi4huLZmBzihp3yoXbU5c3DzHlQxwfynuPHFuj-XAdmuBQRJ9jBd06gqbR37oGnD5KEwFbjwKu2UI0-Dsxej02NvSjBDn4x1alffXULmKNMIl00D8x8Xl" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -783,9 +783,9 @@
     <div class="target-btn-list">
       <button class="btn-primary" onclick="insertExplodingDragon(0)">🔝 На самый верх колоды (следующему игроку!)</button>
       <button class="btn-gold" onclick="insertExplodingDragon(1)">2️⃣ Второй картой сверху</button>
-      <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(gameState.deck.length / 2))">🎯 В середину колоды</button>
-      <button class="btn-ghost" onclick="insertExplodingDragon(gameState.deck.length)">⬇️ На самый низ колоды</button>
-      <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(Math.random() * (gameState.deck.length + 1)))">🎲 В случайное место</button>
+      <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(getCurrentDeckLength() / 2))">🎯 В середину колоды</button>
+      <button class="btn-ghost" onclick="insertExplodingDragon(getCurrentDeckLength())">⬇️ На самый низ колоды</button>
+      <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(Math.random() * (getCurrentDeckLength() + 1)))">🎲 В случайное место</button>
     </div>
   </div>
 </div>
@@ -848,6 +848,8 @@
         turnUid: uid,
         turnsRemaining: 1,
         phase: "normal",
+        pendingDrawBy: null,
+        defuseTargetUid: null,
         nopeEndsAt: 0,
         deckCount: 0,
         discardTop: null,
@@ -884,17 +886,26 @@
   }
 
   function subscribeRoom(roomCode, uid, callback) {
-    let state = { meta: null, players: {}, myHand: [] };
+    let state = { meta: null, players: {}, myHand: [], secretDeckCards: null };
     const notify = () => {
       if (state.meta) callback({ ...state, uid, isHost: state.meta.hostUid === uid });
     };
     onValue(ref(db, `rooms/${roomCode}/meta`), (s) => { state.meta = s.val(); notify(); });
     onValue(ref(db, `rooms/${roomCode}/players`), (s) => { state.players = s.val() || {}; notify(); });
     onValue(ref(db, `rooms/${roomCode}/hands/${uid}`), (s) => { state.myHand = s.val() || []; notify(); });
+    onValue(ref(db, `rooms/${roomCode}/secretDeck/cards`), (s) => {
+      if (s.exists()) state.secretDeckCards = s.val() || [];
+      notify();
+    });
   }
 
   async function updateRoomState(roomCode, updates) {
     await update(ref(db, `rooms/${roomCode}`), updates);
+  }
+
+  async function readPath(roomCode, subPath) {
+    const snap = await get(ref(db, `rooms/${roomCode}/${subPath}`));
+    return snap.exists() ? snap.val() : null;
   }
 
   async function playNopeTransaction(roomCode, playerName) {
@@ -913,6 +924,7 @@
     joinRoom,
     subscribeRoom,
     updateRoomState,
+    readPath,
     playNopeTransaction
   };
 </script>
@@ -1042,6 +1054,7 @@ let gameState = {
   roomCode: null,
   myId: "human",
   isHost: true,
+  phase: "normal",
   players: [],
   deck: [],
   discard: [],
@@ -1049,8 +1062,22 @@ let gameState = {
   turnsRemaining: 1,
   selectedIndices: [],
   logs: [],
-  active: false
+  active: false,
+  processingOnlineDraw: false,
+  defuseModalShown: false
 };
+
+let onlineMeta = null;
+let onlinePlayersMap = {};
+let onlineMyHand = [];
+let onlineSecretDeck = [];
+
+function getCurrentDeckLength() {
+  if (gameState.mode === "online") {
+    return onlineMeta ? (onlineMeta.deckCount || 0) : 0;
+  }
+  return gameState.deck.length;
+}
 
 function flashScreen(color) {
   const el = document.getElementById("fx-flash");
@@ -1060,6 +1087,8 @@ function flashScreen(color) {
 }
 
 function addLog(msg) {
+  if (!msg) return;
+  if (gameState.logs[0] === msg) return;
   gameState.logs.unshift(msg);
   if (gameState.logs.length > 30) gameState.logs.pop();
   const box = document.getElementById("log-box");
@@ -1085,6 +1114,9 @@ function closeModal(id) { document.getElementById(id).classList.remove("open"); 
 
 function returnToMenu() {
   gameState.active = false;
+  gameState.defuseModalShown = false;
+  closeModal("defuse-modal");
+  closeModal("gameover-modal");
   showScreen("lobby-screen");
 }
 
@@ -1143,6 +1175,7 @@ function startLocalGame() {
     roomCode: null,
     myId: "human",
     isHost: true,
+    phase: "normal",
     players,
     deck: buildDeckAndDeal(players),
     discard: [],
@@ -1150,7 +1183,9 @@ function startLocalGame() {
     turnsRemaining: 1,
     selectedIndices: [],
     logs: [],
-    active: true
+    active: true,
+    processingOnlineDraw: false,
+    defuseModalShown: false
   };
 
   showScreen("game-screen");
@@ -1159,8 +1194,6 @@ function startLocalGame() {
 }
 
 // --- ОНЛАЙН-ЛОББИ (FIREBASE) ---
-let lobbyPlayersMap = {};
-
 async function handleCreateRoom() {
   const name = document.getElementById("online-player-name").value.trim() || "Хост";
   const code = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -1210,36 +1243,83 @@ function copyRoomCode() {
   playTone(620, "triangle", 0.1);
 }
 
-function onOnlineRoomUpdate(data) {
-  lobbyPlayersMap = data.players || {};
-  const listEl = document.getElementById("online-players-list");
-  const entries = Object.entries(lobbyPlayersMap).sort((a, b) => a[1].order - b[1].order);
-  listEl.innerHTML = entries.map(([uid, p]) =>
-    `<li><span>🐉 ${p.name} ${uid === data.meta.hostUid ? "(Хост)" : ""}</span><span>${p.online ? "🟢 В сети" : "⚪ Оффлайн"}</span></li>`
-  ).join("");
+function getNextAlivePlayerOnline(entries, currentUid) {
+  const aliveEntries = entries.filter(([, p]) => p.alive !== false);
+  if (aliveEntries.length === 0) return null;
+  const idx = aliveEntries.findIndex(([uid]) => uid === currentUid);
+  const nextIdx = idx >= 0 ? (idx + 1) % aliveEntries.length : 0;
+  return { uid: aliveEntries[nextIdx][0], player: aliveEntries[nextIdx][1] };
+}
 
-  if (data.meta.status === "playing") {
+async function onOnlineRoomUpdate(data) {
+  onlineMeta = data.meta || null;
+  onlinePlayersMap = data.players || {};
+  onlineMyHand = Array.isArray(data.myHand) ? data.myHand : [];
+  if (Array.isArray(data.secretDeckCards)) {
+    onlineSecretDeck = data.secretDeckCards;
+  }
+
+  const listEl = document.getElementById("online-players-list");
+  const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+  if (listEl) {
+    listEl.innerHTML = entries.map(([uid, p]) =>
+      `<li><span>🐉 ${p.name} ${uid === onlineMeta.hostUid ? "(Хост)" : ""}</span><span>${p.online ? "🟢 В сети" : "⚪ Оффлайн"}</span></li>`
+    ).join("");
+  }
+
+  if (!onlineMeta) return;
+
+  // Хост обрабатывает запросы на добор карты от любого игрока
+  if (data.isHost && onlineMeta.status === "playing" && onlineMeta.pendingDrawBy && !gameState.processingOnlineDraw) {
+    await hostResolvePendingDraw(onlineMeta.pendingDrawBy, entries);
+  }
+
+  if (onlineMeta.status === "playing") {
     gameState.active = true;
+    gameState.isHost = data.isHost;
+    gameState.phase = onlineMeta.phase || "normal";
     showScreen("game-screen");
+
     gameState.players = entries.map(([uid, p]) => ({
       id: uid,
       name: p.name,
       isBot: false,
-      alive: p.alive,
-      hand: uid === data.uid ? (data.myHand || []) : new Array(p.cardCount || 0).fill("back")
+      alive: p.alive !== false,
+      hand: uid === data.uid ? [...onlineMyHand] : new Array(p.cardCount || 0).fill("back")
     }));
-    const activeIdx = gameState.players.findIndex(p => p.id === data.meta.turnUid);
+
+    const activeIdx = gameState.players.findIndex(p => p.id === onlineMeta.turnUid);
     gameState.turnIndex = activeIdx >= 0 ? activeIdx : 0;
-    gameState.turnsRemaining = data.meta.turnsRemaining || 1;
-    if (data.meta.discardTop) gameState.discard = [data.meta.discardTop];
-    if (data.meta.lastLog && gameState.logs[0] !== data.meta.lastLog) addLog(data.meta.lastLog);
-    renderTable(data.meta.deckCount);
+    gameState.turnsRemaining = onlineMeta.turnsRemaining || 1;
+    gameState.discard = onlineMeta.discardTop ? [onlineMeta.discardTop] : [];
+
+    if (onlineMeta.lastLog) addLog(onlineMeta.lastLog);
+
+    // Модалка возврата Огненного Дракончика после Огнеупорного щита
+    if (onlineMeta.phase === "defuse_insert" && onlineMeta.defuseTargetUid === data.uid) {
+      if (!gameState.defuseModalShown) {
+        gameState.defuseModalShown = true;
+        openModal("defuse-modal");
+      }
+    } else {
+      gameState.defuseModalShown = false;
+      closeModal("defuse-modal");
+    }
+
+    renderTable(onlineMeta.deckCount || 0);
+  } else if (onlineMeta.status === "finished") {
+    gameState.active = false;
+    const winnerName = onlineMeta.winnerName || "Победитель";
+    const isMeWinner = onlineMeta.winnerUid === data.uid;
+    document.getElementById("gameover-title").textContent = isMeWinner ? "🏆 Вы победили!" : "💥 Игра окончена";
+    document.getElementById("gameover-desc").textContent = `Победитель партии: ${winnerName}!`;
+    openModal("gameover-modal");
   }
 }
 
 async function startOnlineMatch() {
   if (!gameState.isHost || !gameState.roomCode) return;
-  const entries = Object.entries(lobbyPlayersMap).sort((a, b) => a[1].order - b[1].order);
+  const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
   if (entries.length < 2) {
     return alert("Для онлайн-партии нужно минимум 2 игрока в комнате.");
   }
@@ -1251,8 +1331,12 @@ async function startOnlineMatch() {
     "meta/status": "playing",
     "meta/turnUid": players[0].id,
     "meta/turnsRemaining": 1,
+    "meta/phase": "normal",
+    "meta/pendingDrawBy": null,
+    "meta/defuseTargetUid": null,
     "meta/deckCount": deck.length,
-    "meta/lastLog": "Хост запустил партию! Карты розданы, удачи!",
+    "meta/discardTop": null,
+    "meta/lastLog": `Хост запустил партию! Первым ходит ${players[0].name}.`,
     "secretDeck": { hostUid: gameState.myId, cards: deck }
   };
 
@@ -1263,6 +1347,87 @@ async function startOnlineMatch() {
   });
 
   await window.DragonNetBridge.updateRoomState(gameState.roomCode, updates);
+}
+
+async function hostResolvePendingDraw(drawerUid, entries) {
+  gameState.processingOnlineDraw = true;
+  try {
+    const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
+    if (!Array.isArray(freshDeck) || freshDeck.length === 0) {
+      await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+        "meta/pendingDrawBy": null,
+        "meta/lastLog": "В колоде закончились карты!"
+      });
+      return;
+    }
+
+    const drawerEntry = entries.find(([uid]) => uid === drawerUid);
+    const drawerName = drawerEntry ? drawerEntry[1].name : "Игрок";
+    let drawerHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${drawerUid}`)) || [];
+    const drawn = freshDeck.shift();
+
+    const updates = {
+      "meta/pendingDrawBy": null,
+      "secretDeck/cards": freshDeck,
+      "meta/deckCount": freshDeck.length
+    };
+
+    if (drawn === "exploding") {
+      const defuseIdx = drawerHand.indexOf("defuse");
+      if (defuseIdx >= 0) {
+        drawerHand.splice(defuseIdx, 1);
+        updates[`hands/${drawerUid}`] = drawerHand;
+        updates[`players/${drawerUid}/cardCount`] = drawerHand.length;
+        updates["meta/discardTop"] = "defuse";
+        updates["meta/phase"] = "defuse_insert";
+        updates["meta/defuseTargetUid"] = drawerUid;
+        updates["meta/lastLog"] = `🛡️ ${drawerName} вытянул Огненного Дракончика и активировал Огнеупорный щит!`;
+      } else {
+        updates[`players/${drawerUid}/alive`] = false;
+        updates["meta/discardTop"] = "exploding";
+        updates["meta/phase"] = "normal";
+
+        const updatedEntries = entries.map(([uid, p]) =>
+          uid === drawerUid ? [uid, { ...p, alive: false }] : [uid, p]
+        );
+        const aliveList = updatedEntries.filter(([, p]) => p.alive !== false);
+
+        if (aliveList.length <= 1) {
+          const winEntry = aliveList[0];
+          updates["meta/status"] = "finished";
+          updates["meta/winnerUid"] = winEntry ? winEntry[0] : null;
+          updates["meta/winnerName"] = winEntry ? winEntry[1].name : "Никто";
+          updates["meta/lastLog"] = `💥 БУМ! ${drawerName} взорвался! Победил ${winEntry ? winEntry[1].name : "никто"}!`;
+        } else {
+          const nextInfo = getNextAlivePlayerOnline(updatedEntries, drawerUid);
+          updates["meta/turnUid"] = nextInfo.uid;
+          updates["meta/turnsRemaining"] = 1;
+          updates["meta/lastLog"] = `💥 БУМ! ${drawerName} взорвался и выбыл! Ходит ${nextInfo.player.name}.`;
+        }
+      }
+    } else {
+      drawerHand.push(drawn);
+      updates[`hands/${drawerUid}`] = drawerHand;
+      updates[`players/${drawerUid}/cardCount`] = drawerHand.length;
+
+      const rem = (onlineMeta.turnsRemaining || 1) - 1;
+      if (rem <= 0) {
+        const nextInfo = getNextAlivePlayerOnline(entries, drawerUid);
+        updates["meta/turnUid"] = nextInfo ? nextInfo.uid : drawerUid;
+        updates["meta/turnsRemaining"] = 1;
+        updates["meta/lastLog"] = `${drawerName} взял(а) карту. Ходит ${nextInfo ? nextInfo.player.name : drawerName}.`;
+      } else {
+        updates["meta/turnsRemaining"] = rem;
+        updates["meta/lastLog"] = `${drawerName} взял(а) карту (осталось взять карт: ${rem}).`;
+      }
+    }
+
+    await window.DragonNetBridge.updateRoomState(gameState.roomCode, updates);
+  } catch (err) {
+    console.error("Ошибка онлайн-добора карты:", err);
+  } finally {
+    gameState.processingOnlineDraw = false;
+  }
 }
 
 function triggerNopeReaction() {
@@ -1361,6 +1526,10 @@ function onHandCardClick(index) {
     addLog("Сейчас не ваш ход!");
     return;
   }
+  if (gameState.mode === "online" && gameState.phase !== "normal") {
+    addLog("Дождитесь завершения текущего действия.");
+    return;
+  }
 
   const cardType = currentPlayer.hand[index];
   const def = CARD_DEFS[cardType];
@@ -1410,10 +1579,72 @@ function playSelectedCombo() {
   });
 }
 
-function executeCardPlay(player, handIndex) {
+async function syncOnlineCardPlay(player, cardType, nextTurnUid, nextTurnsRemaining, logText, newDeck = null) {
+  if (gameState.mode !== "online" || !gameState.roomCode) return;
+  const updates = {
+    [`hands/${player.id}`]: player.hand,
+    [`players/${player.id}/cardCount`]: player.hand.length,
+    "meta/discardTop": cardType,
+    "meta/lastLog": logText
+  };
+  if (nextTurnUid) updates["meta/turnUid"] = nextTurnUid;
+  if (typeof nextTurnsRemaining === "number") updates["meta/turnsRemaining"] = nextTurnsRemaining;
+  if (Array.isArray(newDeck)) {
+    updates["secretDeck/cards"] = newDeck;
+    updates["meta/deckCount"] = newDeck.length;
+  }
+  await window.DragonNetBridge.updateRoomState(gameState.roomCode, updates);
+}
+
+async function executeCardPlay(player, handIndex) {
   const cardType = player.hand.splice(handIndex, 1)[0];
   gameState.discard.push(cardType);
   playTone(580, "triangle", 0.15);
+
+  if (gameState.mode === "online") {
+    const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+    const nextInfo = getNextAlivePlayerOnline(entries, player.id);
+
+    if (cardType === "skip") {
+      const rem = (onlineMeta.turnsRemaining || 1) - 1;
+      if (rem <= 0) {
+        const logText = `${player.name} использует «Улететь». Ходит ${nextInfo ? nextInfo.player.name : player.name}.`;
+        await syncOnlineCardPlay(player, cardType, nextInfo ? nextInfo.uid : player.id, 1, logText);
+      } else {
+        const logText = `${player.name} использует «Улететь» (осталось взять карт: ${rem}).`;
+        await syncOnlineCardPlay(player, cardType, player.id, rem, logText);
+      }
+      return;
+    }
+
+    if (cardType === "attack") {
+      const nextTurns = (onlineMeta.turnsRemaining || 1) > 1 ? (onlineMeta.turnsRemaining || 1) + 2 : 2;
+      const targetUid = nextInfo ? nextInfo.uid : player.id;
+      const logText = `${player.name} издаёт «Рёв дракона»! ${nextInfo ? nextInfo.player.name : "Следующий"} ходит ${nextTurns} раз(а).`;
+      await syncOnlineCardPlay(player, cardType, targetUid, nextTurns, logText);
+      return;
+    }
+
+    if (cardType === "shuffle") {
+      const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
+      shuffleArray(freshDeck);
+      const logText = `${player.name} запускает «Вихрь хвостов» — колода перемешана!`;
+      await syncOnlineCardPlay(player, cardType, null, null, logText, freshDeck);
+      return;
+    }
+
+    if (cardType === "seethefuture") {
+      const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
+      const top3 = freshDeck.slice(0, 3);
+      const row = document.getElementById("future-cards-row");
+      row.innerHTML = "";
+      top3.forEach(t => row.appendChild(createCardElement(t)));
+      openModal("future-modal");
+      const logText = `${player.name} заглядывает в «Око провидца».`;
+      await syncOnlineCardPlay(player, cardType, null, null, logText);
+      return;
+    }
+  }
 
   if (cardType === "skip") {
     addLog(`${player.name} использует «Улететь» и пропускает взятие карты.`);
@@ -1487,9 +1718,19 @@ function promptTargetSelection(title, onSelect) {
   openModal("target-modal");
 }
 
-function handleDrawClick() {
+async function handleDrawClick() {
   const currentPlayer = gameState.players[gameState.turnIndex];
   if (!currentPlayer || currentPlayer.id !== gameState.myId || !gameState.active) return;
+
+  if (gameState.mode === "online") {
+    if (!onlineMeta || onlineMeta.phase !== "normal" || onlineMeta.pendingDrawBy) return;
+    playTone(420, "sine", 0.12);
+    await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+      "meta/pendingDrawBy": gameState.myId
+    });
+    return;
+  }
+
   drawCardForPlayer(currentPlayer);
 }
 
@@ -1533,8 +1774,42 @@ function drawCardForPlayer(player) {
   }
 }
 
-function insertExplodingDragon(position) {
+async function insertExplodingDragon(position) {
   closeModal("defuse-modal");
+  gameState.defuseModalShown = false;
+
+  if (gameState.mode === "online" && gameState.roomCode) {
+    const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
+    const clamped = Math.max(0, Math.min(freshDeck.length, position));
+    freshDeck.splice(clamped, 0, "exploding");
+
+    const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+    const rem = (onlineMeta.turnsRemaining || 1) - 1;
+    let nextTurnUid = gameState.myId;
+    let nextTurnsRemaining = 1;
+    let logText = `Огненный Дракончик тайно возвращён в колоду (осталось взять карт: ${rem}).`;
+
+    if (rem <= 0) {
+      const nextInfo = getNextAlivePlayerOnline(entries, gameState.myId);
+      nextTurnUid = nextInfo ? nextInfo.uid : gameState.myId;
+      nextTurnsRemaining = 1;
+      logText = `Огненный Дракончик тайно возвращён в колоду. Ходит ${nextInfo ? nextInfo.player.name : "следующий игрок"}.`;
+    } else {
+      nextTurnsRemaining = rem;
+    }
+
+    await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+      "secretDeck/cards": freshDeck,
+      "meta/deckCount": freshDeck.length,
+      "meta/phase": "normal",
+      "meta/defuseTargetUid": null,
+      "meta/turnUid": nextTurnUid,
+      "meta/turnsRemaining": nextTurnsRemaining,
+      "meta/lastLog": logText
+    });
+    return;
+  }
+
   const clamped = Math.max(0, Math.min(gameState.deck.length, position));
   gameState.deck.splice(clamped, 0, "exploding");
   addLog("Огненный Дракончик тайно возвращён в колоду...");
