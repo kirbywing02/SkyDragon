@@ -3,8 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=KUzKavAcYhTjLQoueiMNsvHdNdWF7IAyS1zHCAzBVfnAetTCQfDc3rT97xKyZzfcC_g4AEQJF3qHsfRf4Iv4ZkGjjJB3pU1TyVGbmeWDDyANL_qsfw3u-1hk_yul64PXqOYoQFB4127WPaWrWiU7tyxpFbhACSljcbnMsDUClaHKAAp2eeXCxRQ2Jad44WGPHFd2w0S5jfXnlEtF6Rwxt8DzOtx0CKLHxpV2Yxvd7R5wiO9SBN9woobX1W8mjdc6KLxfy5GbG6E97D66j9iFO3FueYslCaKy_tsKR2m_FDBwCarQXsk-irRgXJi8oKdB" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=i0Vj8Sbiz-GEMUI46TGReSkNoJY_gtOQH4K9q80piLYPHDWD5n4p9Kdwodf2OsF4zDlJD2wRHHltNb5x_si2IHUy0ZAkfto-9tlhud_rIFqaCo5FIEHaJ7HyD5Mu3XR71XUh_CCX6MC6qHlOjg-Uc53p6BfCh1L_lELxbZaZztAZhuObxRiTt1koY_riydaFgRptzYj-v2_5QFhAMm1o9i4LBEGlHLzYlw--hYEJiAUaMyWlv1JcA0jyd_AZqyPMZKtaJRtFuqTZSIsQApiS61nZF5Cn0Vnm2I-v6No_Rbf9hSOzWh0txUt1tPIsVjjW" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -481,6 +484,7 @@
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
+    width: 100%;
   }
 
   .hand-hint {
@@ -535,7 +539,21 @@
   .game-card.selected {
     transform: translateY(-18px) scale(1.05);
     border-color: var(--gold);
-    box-shadow: 0 0 25px rgba(245, 185, 66, 0.75);
+    box-shadow: 0 0 25px rgba(245, 185, 66, 0.85);
+  }
+
+  .selected-badge {
+    display: none;
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #1a1205;
+    background: var(--gold);
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+
+  .game-card.selected .selected-badge {
+    display: inline-block;
   }
 
   /* Card Themes */
@@ -557,6 +575,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    gap: 4px;
     font-size: 0.74rem;
     font-weight: 800;
     text-transform: uppercase;
@@ -816,8 +835,19 @@
       margin-top: auto;
     }
 
+    .hand-actions {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    #play-combo-btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 0.95rem;
+    }
+
     .hand-hint {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
     }
 
     /* Горизонтальная сенсорная лента карт с плавным свайпом */
@@ -881,6 +911,129 @@
       font-size: 0.88rem;
     }
   }
+
+  body {
+    font-family: 'Rubik', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(124, 58, 237, 0.26) 0%, transparent 50%),
+      radial-gradient(circle at 15% 85%, rgba(255, 81, 47, 0.14) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(245, 185, 66, 0.12) 0%, transparent 45%),
+      linear-gradient(180deg, #171226 0%, #0e0a17 100%);
+  }
+
+  body.screen-shake {
+    animation: tableShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  @keyframes tableShake {
+    10%, 90% { transform: translate3d(-2px, 1px, 0); }
+    20%, 80% { transform: translate3d(3px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+    40%, 60% { transform: translate3d(4px, -1px, 0); }
+  }
+
+  .deck-pile {
+    background:
+      radial-gradient(circle at 50% 25%, rgba(255, 213, 107, 0.22), transparent 65%),
+      linear-gradient(150deg, #3b286b 0%, #211540 55%, #130b26 100%);
+    border: 2px solid rgba(245, 185, 66, 0.72);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+      5px 5px 0 #191030,
+      10px 10px 0 #110a22,
+      0 18px 36px rgba(0, 0, 0, 0.75);
+  }
+
+  .discard-pile {
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 70%),
+      rgba(9, 6, 18, 0.55);
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
+  }
+
+  .game-card {
+    border-radius: 17px;
+    padding: 10px;
+    border: 2px solid rgba(255, 255, 255, 0.34);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.45) inset,
+      0 14px 28px rgba(0, 0, 0, 0.65);
+  }
+
+  .game-card::after {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .game-card::before {
+    background:
+      radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.34) 0%, transparent 42%),
+      linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%, rgba(0, 0, 0, 0.25) 100%);
+    z-index: 3;
+  }
+
+  .game-card:hover {
+    transform: translateY(-14px) scale(1.045);
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+      0 22px 40px rgba(0, 0, 0, 0.85),
+      0 0 22px rgba(255, 213, 107, 0.25);
+  }
+
+  .game-card.selected {
+    transform: translateY(-18px) scale(1.055);
+    border-color: var(--gold-light);
+    box-shadow:
+      0 0 0 2px rgba(255, 224, 138, 0.5) inset,
+      0 0 28px rgba(245, 185, 66, 0.85);
+  }
+
+  .card-header {
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.38));
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 5px 8px;
+    border-radius: 9px;
+    font-size: 0.72rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  }
+
+  .card-art {
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 68%);
+    border-radius: 12px;
+  }
+
+  .card-art svg {
+    width: 92px;
+    height: 92px;
+    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
+  }
+
+  .card-desc {
+    background: linear-gradient(180deg, rgba(10, 7, 18, 0.58), rgba(10, 7, 18, 0.76));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    padding: 6px 7px;
+    border-radius: 9px;
+    font-size: 0.7rem;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  @media (max-width: 768px) {
+    .game-card {
+      width: 146px;
+      height: 204px;
+    }
+    .card-art svg {
+      width: 76px;
+      height: 76px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1192,56 +1345,168 @@ const CARD_DEFS = {
     name: "Огненный Дракончик",
     theme: "theme-exploding",
     desc: "БАБАХ! Вы выбываете, если не сыграете Огнеупорный щит.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#ff9e00"/><path d="M50 12 L62 34 L84 26 L70 48 L88 64 L64 68 L68 90 L50 74 L32 90 L36 68 L12 64 L30 48 L16 26 L38 34 Z" fill="#ff3d00"/><circle cx="41" cy="50" r="5" fill="#fff"/><circle cx="59" cy="50" r="5" fill="#fff"/><circle cx="41" cy="50" r="2.5" fill="#1a0500"/><circle cx="59" cy="50" r="2.5" fill="#1a0500"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="gExpCore" cx="45%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#fff3a1"/>
+          <stop offset="50%" stop-color="#ff7b00"/>
+          <stop offset="100%" stop-color="#991b1b"/>
+        </radialGradient>
+        <linearGradient id="gExpFlame" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="55%" stop-color="#ff4500"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 8 L63 29 L88 22 L74 45 L93 62 L67 68 L72 92 L50 76 L28 92 L33 68 L7 62 L26 45 L12 22 L37 29 Z" fill="url(#gExpFlame)" stroke="#fed7aa" stroke-width="2"/>
+      <circle cx="50" cy="54" r="26" fill="url(#gExpCore)" stroke="#fff7ed" stroke-width="2"/>
+      <path d="M32 32 L26 16 L40 26 Z M68 32 L74 16 L60 26 Z" fill="#fef08a"/>
+      <ellipse cx="41" cy="50" rx="5.5" ry="6.5" fill="#fff"/>
+      <ellipse cx="59" cy="50" rx="5.5" ry="6.5" fill="#fff"/>
+      <circle cx="41" cy="50" r="2.6" fill="#180404"/>
+      <circle cx="59" cy="50" r="2.6" fill="#180404"/>
+      <path d="M39 64 Q45 59 50 64 Q55 59 61 64" fill="none" stroke="#450a0a" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
   },
   defuse: {
     type: "defuse",
     name: "Огнеупорный щит",
     theme: "theme-defuse",
     desc: "Спасает от взрыва! Спрячьте Дракончика обратно в колоду.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L84 24 V52 C84 73 68 86 50 92 C32 86 16 73 16 52 V24 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="4"/><path d="M50 22 L72 32 V51 C72 65 62 75 50 80 C38 75 28 65 28 51 V32 Z" fill="#065f46"/><path d="M38 51 L47 60 L64 41" fill="none" stroke="#6ee7b7" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="gDefShield" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#6ee7b7"/>
+          <stop offset="50%" stop-color="#059669"/>
+          <stop offset="100%" stop-color="#064e3b"/>
+        </linearGradient>
+        <linearGradient id="gDefInner" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#047857"/>
+          <stop offset="100%" stop-color="#022c22"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 9 L85 23 V53 C85 74 69 87 50 93 C31 87 15 74 15 53 V23 Z" fill="url(#gDefShield)" stroke="#d1fae5" stroke-width="3.5"/>
+      <path d="M50 19 L75 29 V52 C75 68 64 78 50 83 C36 78 25 68 25 52 V29 Z" fill="url(#gDefInner)" stroke="#34d399" stroke-width="1.5"/>
+      <path d="M36 52 L46 62 L66 40" fill="none" stroke="#a7f3d0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="33" cy="24" r="3" fill="#ecfdf5" opacity="0.8"/>
+    </svg>`
   },
   attack: {
     type: "attack",
     name: "Рёв дракона",
     theme: "theme-attack",
     desc: "Не берите карту! Следующий игрок делает 2 хода подряд.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M22 72 L76 18 L84 26 L30 80 Z" fill="#fed7aa"/><path d="M78 72 L24 18 L16 26 L70 80 Z" fill="#fdba74"/><circle cx="50" cy="50" r="16" fill="#ea580c" stroke="#fff" stroke-width="3"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="gAtkBlade" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff7ed"/>
+          <stop offset="60%" stop-color="#fdba74"/>
+          <stop offset="100%" stop-color="#ea580c"/>
+        </linearGradient>
+        <radialGradient id="gAtkCore" cx="40%" cy="35%" r="60%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="65%" stop-color="#ea580c"/>
+          <stop offset="100%" stop-color="#7c2d12"/>
+        </radialGradient>
+      </defs>
+      <path d="M20 75 L74 16 L84 26 L30 82 Z" fill="url(#gAtkBlade)" stroke="#ffedd5" stroke-width="2"/>
+      <path d="M80 75 L26 16 L16 26 L70 82 Z" fill="url(#gAtkBlade)" stroke="#ffedd5" stroke-width="2"/>
+      <circle cx="50" cy="50" r="18" fill="url(#gAtkCore)" stroke="#fff" stroke-width="3"/>
+      <path d="M43 50 L50 43 L57 50 L50 57 Z" fill="#fffbeb"/>
+    </svg>`
   },
   skip: {
     type: "skip",
     name: "Улететь",
     theme: "theme-skip",
     desc: "Немедленно завершите ваш ход, не беря карту из колоды.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M15 58 C25 25 55 20 85 28 C68 42 62 55 68 72 C52 62 35 64 15 58 Z" fill="#7dd3fc" stroke="#e0f2fe" stroke-width="3"/><path d="M28 68 L74 36" stroke="#0284c7" stroke-width="4" stroke-linecap="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="gSkipWing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#e0f2fe"/>
+          <stop offset="55%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#0369a1"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 60 C22 24 56 17 88 26 C69 42 63 56 70 75 C52 63 34 65 12 60 Z" fill="url(#gSkipWing)" stroke="#f0f9ff" stroke-width="3"/>
+      <path d="M25 71 Q52 50 78 32" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="76" cy="28" r="4" fill="#fff"/>
+    </svg>`
   },
   seethefuture: {
     type: "seethefuture",
     name: "Око провидца",
     theme: "theme-seethefuture",
     desc: "Подсмотрите 3 верхние карты колоды.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M10 50 Q50 14 90 50 Q50 86 10 50 Z" fill="#f3e8ff" stroke="#c084fc" stroke-width="4"/><circle cx="50" cy="50" r="17" fill="#7e22ce"/><circle cx="50" cy="50" r="7" fill="#1e1b4b"/><circle cx="44" cy="44" r="3" fill="#fff"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="gEyeIris" cx="45%" cy="40%" r="55%">
+          <stop offset="0%" stop-color="#e9d5ff"/>
+          <stop offset="50%" stop-color="#9333ea"/>
+          <stop offset="100%" stop-color="#3b0764"/>
+        </radialGradient>
+      </defs>
+      <path d="M9 50 Q50 12 91 50 Q50 88 9 50 Z" fill="#faf5ff" stroke="#d8b4fe" stroke-width="3.5"/>
+      <circle cx="50" cy="50" r="18" fill="url(#gEyeIris)" stroke="#581c87" stroke-width="2"/>
+      <circle cx="50" cy="50" r="7.5" fill="#1e1b4b"/>
+      <circle cx="43" cy="43" r="3.5" fill="#fff"/>
+      <circle cx="56" cy="55" r="1.8" fill="#f3e8ff"/>
+    </svg>`
   },
   shuffle: {
     type: "shuffle",
     name: "Вихрь хвостов",
     theme: "theme-shuffle",
     desc: "Тщательно перемешайте колоду.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M24 35 H68 L58 24 M76 65 H32 L42 76" fill="none" stroke="#fef08a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="50" cy="50" r="10" fill="#eab308"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="gShufArrow" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="100%" stop-color="#f59e0b"/>
+        </linearGradient>
+      </defs>
+      <path d="M20 34 C40 34 48 66 72 66 M72 66 L61 56 M72 66 L61 76" fill="none" stroke="url(#gShufArrow)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M20 66 C40 66 48 34 72 34 M72 34 L61 24 M72 34 L61 44" fill="none" stroke="#fef9c3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
   },
   favor: {
     type: "favor",
     name: "Дань дракону",
     theme: "theme-favor",
     desc: "Заставьте любого соперника отдать вам 1 карту.",
-    svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 82,42 50,86 18,42" fill="#fb7185" stroke="#ffe4e6" stroke-width="3"/><polygon points="50,14 66,42 50,86 34,42" fill="#f43f5e"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="gGemTop" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#ffe4e6"/>
+          <stop offset="60%" stop-color="#fb7185"/>
+          <stop offset="100%" stop-color="#be123c"/>
+        </linearGradient>
+        <linearGradient id="gGemBot" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f43f5e"/>
+          <stop offset="100%" stop-color="#881337"/>
+        </linearGradient>
+      </defs>
+      <polygon points="28,22 72,22 86,42 50,88 14,42" fill="url(#gGemBot)" stroke="#ffe4e6" stroke-width="3"/>
+      <polygon points="28,22 72,22 64,42 36,42" fill="url(#gGemTop)"/>
+      <polyline points="14,42 36,42 50,88 64,42 86,42" fill="none" stroke="#fecdd3" stroke-width="2"/>
+    </svg>`
   },
   nope: {
     type: "nope",
     name: "Магический барьер",
     theme: "theme-nope",
     desc: "НЕЕТЬ! Отменяет действие соперника в любой момент.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="none" stroke="#f5d0fe" stroke-width="8"/><line x1="26" y1="26" x2="74" y2="74" stroke="#f5d0fe" stroke-width="8" stroke-linecap="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="gNopeRing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fae8ff"/>
+          <stop offset="50%" stop-color="#e879f9"/>
+          <stop offset="100%" stop-color="#701a75"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="34" fill="rgba(232, 121, 249, 0.14)" stroke="url(#gNopeRing)" stroke-width="8"/>
+      <line x1="27" y1="27" x2="73" y2="73" stroke="#fdf4ff" stroke-width="8" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_ruby: {
     type: "dragon_ruby",
@@ -1249,7 +1514,20 @@ const CARD_DEFS = {
     theme: "theme-dragon-ruby",
     isCombo: true,
     desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#dc2626"/><path d="M35 30 L28 14 L44 24 Z M65 30 L72 14 L56 24 Z" fill="#fca5a5"/><circle cx="40" cy="48" r="4" fill="#fef08a"/><circle cx="60" cy="48" r="4" fill="#fef08a"/><path d="M40 64 Q50 72 60 64" fill="none" stroke="#fecaca" stroke-width="3" stroke-linecap="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="gDRuby" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#fca5a5"/>
+          <stop offset="45%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </radialGradient>
+      </defs>
+      <path d="M32 34 L22 13 L44 25 Z M68 34 L78 13 L56 25 Z" fill="#fecaca" stroke="#991b1b" stroke-width="2"/>
+      <circle cx="50" cy="54" r="30" fill="url(#gDRuby)" stroke="#fee2e2" stroke-width="2.5"/>
+      <circle cx="39" cy="49" r="4.5" fill="#fef08a"/><circle cx="61" cy="49" r="4.5" fill="#fef08a"/>
+      <circle cx="39" cy="49" r="2" fill="#450a0a"/><circle cx="61" cy="49" r="2" fill="#450a0a"/>
+      <path d="M39 66 Q50 75 61 66" fill="none" stroke="#fef2f2" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_emerald: {
     type: "dragon_emerald",
@@ -1257,7 +1535,20 @@ const CARD_DEFS = {
     theme: "theme-dragon-emerald",
     isCombo: true,
     desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#16a34a"/><path d="M32 32 L22 18 L42 25 Z M68 32 L78 18 L58 25 Z" fill="#86efac"/><circle cx="40" cy="48" r="4" fill="#fff"/><circle cx="60" cy="48" r="4" fill="#fff"/><path d="M42 65 H58" stroke="#bbf7d0" stroke-width="3" stroke-linecap="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="gDEme" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#86efac"/>
+          <stop offset="45%" stop-color="#22c55e"/>
+          <stop offset="100%" stop-color="#14532d"/>
+        </radialGradient>
+      </defs>
+      <path d="M30 35 L18 16 L43 26 Z M70 35 L82 16 L57 26 Z" fill="#bbf7d0" stroke="#166534" stroke-width="2"/>
+      <circle cx="50" cy="54" r="30" fill="url(#gDEme)" stroke="#dcfce7" stroke-width="2.5"/>
+      <circle cx="39" cy="49" r="4.5" fill="#fff"/><circle cx="61" cy="49" r="4.5" fill="#fff"/>
+      <circle cx="39" cy="49" r="2" fill="#052e16"/><circle cx="61" cy="49" r="2" fill="#052e16"/>
+      <path d="M40 67 Q50 63 60 67" fill="none" stroke="#ecfdf5" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_sapphire: {
     type: "dragon_sapphire",
@@ -1265,7 +1556,20 @@ const CARD_DEFS = {
     theme: "theme-dragon-sapphire",
     isCombo: true,
     desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#2563eb"/><path d="M50 14 L56 28 L44 28 Z" fill="#93c5fd"/><circle cx="40" cy="48" r="4" fill="#fde047"/><circle cx="60" cy="48" r="4" fill="#fde047"/><path d="M39 63 Q50 57 61 63" fill="none" stroke="#bfdbfe" stroke-width="3" stroke-linecap="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="gDSap" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#93c5fd"/>
+          <stop offset="45%" stop-color="#3b82f6"/>
+          <stop offset="100%" stop-color="#1e3a8a"/>
+        </radialGradient>
+      </defs>
+      <polygon points="50,11 58,28 42,28" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+      <circle cx="50" cy="54" r="30" fill="url(#gDSap)" stroke="#eff6ff" stroke-width="2.5"/>
+      <circle cx="39" cy="49" r="4.5" fill="#fde047"/><circle cx="61" cy="49" r="4.5" fill="#fde047"/>
+      <circle cx="39" cy="49" r="2" fill="#172554"/><circle cx="61" cy="49" r="2" fill="#172554"/>
+      <path d="M39 66 Q50 73 61 66" fill="none" stroke="#dbeafe" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_amber: {
     type: "dragon_amber",
@@ -1273,7 +1577,20 @@ const CARD_DEFS = {
     theme: "theme-dragon-amber",
     isCombo: true,
     desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#d97706"/><circle cx="40" cy="48" r="4" fill="#fff"/><circle cx="60" cy="48" r="4" fill="#fff"/><polygon points="45,58 55,58 50,66" fill="#fef3c7"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="gDAmb" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="45%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#78350f"/>
+        </radialGradient>
+      </defs>
+      <path d="M32 34 L25 16 L42 26 Z M68 34 L75 16 L58 26 Z" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
+      <circle cx="50" cy="54" r="30" fill="url(#gDAmb)" stroke="#fffbeb" stroke-width="2.5"/>
+      <circle cx="39" cy="49" r="4.5" fill="#fff"/><circle cx="61" cy="49" r="4.5" fill="#fff"/>
+      <circle cx="39" cy="49" r="2" fill="#451a03"/><circle cx="61" cy="49" r="2" fill="#451a03"/>
+      <polygon points="45,60 55,60 50,69" fill="#fef3c7"/>
+    </svg>`
   }
 };
 
@@ -1334,9 +1651,15 @@ function getCurrentDeckLength() {
 
 function flashScreen(color) {
   const el = document.getElementById("fx-flash");
-  el.style.background = color;
-  el.style.opacity = "0.42";
-  setTimeout(() => { el.style.opacity = "0"; }, 280);
+  el.style.background = `radial-gradient(circle at 50% 50%, ${color}, transparent 75%)`;
+  el.style.opacity = "0.52";
+  document.body.classList.remove("screen-shake");
+  void document.body.offsetWidth;
+  document.body.classList.add("screen-shake");
+  setTimeout(() => {
+    el.style.opacity = "0";
+    document.body.classList.remove("screen-shake");
+  }, 360);
 }
 
 function addLog(msg) {
@@ -1697,12 +2020,37 @@ function createCardElement(type, index = -1, isSelected = false) {
   div.innerHTML = `
     <div class="card-header">
       <span>${def.name}</span>
+      <span class="selected-badge">✓</span>
     </div>
     <div class="card-art">${def.svg}</div>
     <div class="card-desc">${def.desc}</div>
   `;
   if (index >= 0) {
-    div.onclick = () => onHandCardClick(index);
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchMoved = false;
+
+    div.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches[0]) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        touchMoved = false;
+      }
+    }, { passive: true });
+
+    div.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) {
+        const dx = Math.abs(e.touches[0].clientX - touchStartX);
+        const dy = Math.abs(e.touches[0].clientY - touchStartY);
+        if (dx > 8 || dy > 8) touchMoved = true;
+      }
+    }, { passive: true });
+
+    div.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (touchMoved) return;
+      onHandCardClick(index);
+    });
   }
   return div;
 }
@@ -1784,6 +2132,7 @@ function onHandCardClick(index) {
 
   const cardType = currentPlayer.hand[index];
   const def = CARD_DEFS[cardType];
+  if (!def) return;
 
   if (cardType === "defuse" || cardType === "nope") {
     addLog(`Карта «${def.name}» срабатывает автоматически при защите!`);
@@ -1795,7 +2144,16 @@ function onHandCardClick(index) {
     if (pos >= 0) {
       gameState.selectedIndices.splice(pos, 1);
     } else {
-      if (gameState.selectedIndices.length >= 2) gameState.selectedIndices.shift();
+      // Если выбрана карта другого типа дракончика, начинаем выбор заново с новой карты
+      if (gameState.selectedIndices.length > 0) {
+        const firstType = currentPlayer.hand[gameState.selectedIndices[0]];
+        if (firstType !== cardType) {
+          gameState.selectedIndices = [];
+        }
+      }
+      if (gameState.selectedIndices.length >= 2) {
+        gameState.selectedIndices.shift();
+      }
       gameState.selectedIndices.push(index);
     }
     playTone(520, "sine", 0.08);
@@ -1819,12 +2177,30 @@ function playSelectedCombo() {
   gameState.selectedIndices = [];
   playTone(660, "triangle", 0.18);
   addLog(`${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}»!`);
-  promptTargetSelection("Выберите соперника для кражи случайной карты", (target) => {
+  promptTargetSelection("Выберите соперника для кражи случайной карты", async (target) => {
     if (target.hand.length > 0) {
       const randIdx = Math.floor(Math.random() * target.hand.length);
       const stolen = target.hand.splice(randIdx, 1)[0];
       me.hand.push(stolen);
-      addLog(`${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`);
+      const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`;
+      addLog(logMsg);
+
+      if (gameState.mode === "online" && gameState.roomCode) {
+        const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
+        const safeIdx = realTargetHand.length > 0 ? Math.floor(Math.random() * realTargetHand.length) : -1;
+        const realStolen = safeIdx >= 0 ? realTargetHand.splice(safeIdx, 1)[0] : stolen;
+        const nextMyHand = [...onlineMyHand.filter((_, i) => !sorted.includes(i))];
+        if (safeIdx >= 0) nextMyHand.push(realStolen);
+
+        await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+          [`hands/${me.id}`]: nextMyHand,
+          [`players/${me.id}/cardCount`]: nextMyHand.length,
+          [`hands/${target.id}`]: realTargetHand,
+          [`players/${target.id}/cardCount`]: realTargetHand.length,
+          "meta/discardTop": cardType,
+          "meta/lastLog": logMsg
+        });
+      }
     }
     renderTable();
   });
@@ -2030,38 +2406,46 @@ async function insertExplodingDragon(position) {
   gameState.defuseModalShown = false;
 
   if (gameState.mode === "online" && gameState.roomCode) {
-    const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
-    const clamped = Math.max(0, Math.min(freshDeck.length, position));
-    freshDeck.splice(clamped, 0, "exploding");
+    try {
+      const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
+      const deckArr = Array.isArray(freshDeck) ? [...freshDeck] : [];
+      const clamped = Math.max(0, Math.min(deckArr.length, Number(position) || 0));
+      deckArr.splice(clamped, 0, "exploding");
 
-    const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
-    const rem = (onlineMeta.turnsRemaining || 1) - 1;
-    let nextTurnUid = gameState.myId;
-    let nextTurnsRemaining = 1;
-    let logText = `Огненный Дракончик тайно возвращён в колоду (осталось взять карт: ${rem}).`;
+      const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
+      const currentRem = onlineMeta && typeof onlineMeta.turnsRemaining === "number" ? onlineMeta.turnsRemaining : 1;
+      const rem = currentRem - 1;
 
-    if (rem <= 0) {
-      const nextInfo = getNextAlivePlayerOnline(entries, gameState.myId);
-      nextTurnUid = nextInfo ? nextInfo.uid : gameState.myId;
-      nextTurnsRemaining = 1;
-      logText = `Огненный Дракончик тайно возвращён в колоду. Ходит ${nextInfo ? nextInfo.player.name : "следующий игрок"}.`;
-    } else {
-      nextTurnsRemaining = rem;
+      let nextTurnUid = gameState.myId;
+      let nextTurnsRemaining = 1;
+      let logText = `Огненный Дракончик тайно возвращён в колоду (осталось взять карт: ${rem}).`;
+
+      if (rem <= 0) {
+        const nextInfo = getNextAlivePlayerOnline(entries, gameState.myId);
+        nextTurnUid = nextInfo ? nextInfo.uid : gameState.myId;
+        nextTurnsRemaining = 1;
+        logText = `Огненный Дракончик тайно возвращён в колоду. Ходит ${nextInfo ? nextInfo.player.name : "следующий игрок"}.`;
+      } else {
+        nextTurnsRemaining = rem;
+      }
+
+      await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
+        "secretDeck/cards": deckArr,
+        "meta/deckCount": deckArr.length,
+        "meta/phase": "normal",
+        "meta/defuseTargetUid": null,
+        "meta/turnUid": nextTurnUid,
+        "meta/turnsRemaining": nextTurnsRemaining,
+        "meta/lastLog": logText
+      });
+    } catch (err) {
+      console.error("Ошибка при возврате Дракончика в колоду:", err);
+      addLog("Не удалось синхронизировать возврат Дракончика с сервером.");
     }
-
-    await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-      "secretDeck/cards": freshDeck,
-      "meta/deckCount": freshDeck.length,
-      "meta/phase": "normal",
-      "meta/defuseTargetUid": null,
-      "meta/turnUid": nextTurnUid,
-      "meta/turnsRemaining": nextTurnsRemaining,
-      "meta/lastLog": logText
-    });
     return;
   }
 
-  const clamped = Math.max(0, Math.min(gameState.deck.length, position));
+  const clamped = Math.max(0, Math.min(gameState.deck.length, Number(position) || 0));
   gameState.deck.splice(clamped, 0, "exploding");
   addLog("Огненный Дракончик тайно возвращён в колоду...");
   endSingleTurn(true);
