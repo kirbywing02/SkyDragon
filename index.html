@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ulMmdQiDecLudRUUq_-h1_-MwTBtTW5Skqvj6V1-IwGmH9MtmbyB21gyTvjMlRYnyLDDngqy2KyJajfncPCHJ_Jt2WC0b4O3TZpek1jTnctAsnO_O7kz_RKOISQZHjAPi3dQOkPzJw84i2_yJ88YKqV6zio4kfPBTtuOAMIXYvElNaFrgxDpNGXNAtr-wT9kBbo8rrxNljIQQjwsdj-2cbPLkStT8C2gd4TwJS5G-Iwi9IlxrrWUmEvn0NC40WJXMmipui7ZE9EzvSadoDpIi-A1LZlqdvk8DVAX1oNYobv9dQ5jG3TYgOqHOSnFRdtP" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=nvXO2sTcM0NSG15HUpSIB36P1iQN-VKVx_US1c6bEVoDPSjAJseCR2KYFHSF2gIqNGZ7_6Il7FamdX-3zeYoZjfQzZtE5tVCO8zcai4WUQ541HNMLRqXsk4pRFbmF8Y0gBfCPJHqH6M_1VYIsi_0413fQrpd4RmMi8zVQwHRd1cUBdYTrg1Eh9hDeYjKf80UBLrXZ2v76yt2bcTv0cSl_x_fKEC0zFvt1KDzQ-Pz7ccyJK6qAJhM0MJXYNrXz3n641_cJ541m55xF9Vk7UBxlB1CU8GdSsw6N6hQltyxz0YHwe9aWHNbEliyul4O5mwB" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -1618,8 +1618,10 @@ async function onOnlineRoomUpdate(data) {
     prevMyHandLen = onlineMyHand.length;
     prevDeckCount = deckNow;
 
-    if (onlineMeta.discardTick && onlineMeta.discardTick !== gameState.discardAnimCounter) {
+    let discardShouldAnimate = false;
+    if (typeof onlineMeta.discardTick === "number" && onlineMeta.discardTick !== gameState.discardAnimCounter) {
       gameState.discardAnimCounter = onlineMeta.discardTick;
+      discardShouldAnimate = true;
     }
 
     gameState.players = entries.map(([uid, p]) => ({
@@ -1634,6 +1636,7 @@ async function onOnlineRoomUpdate(data) {
     gameState.turnIndex = activeIdx >= 0 ? activeIdx : 0;
     gameState.turnsRemaining = onlineMeta.turnsRemaining || 1;
     gameState.discard = onlineMeta.discardTop ? [onlineMeta.discardTop] : [];
+    gameState.discardShouldAnimate = discardShouldAnimate;
 
     if (onlineMeta.lastLog) addLog(onlineMeta.lastLog);
 
@@ -1828,10 +1831,12 @@ function renderTable(overrideDeckCount = null) {
   discardEl.innerHTML = "";
   if (gameState.discard.length > 0) {
     const topDiscard = gameState.discard[gameState.discard.length - 1];
-    discardEl.appendChild(createCardElement(topDiscard, -1, false, "card-discard-anim"));
+    const dAnim = gameState.discardShouldAnimate ? "card-discard-anim" : "";
+    discardEl.appendChild(createCardElement(topDiscard, -1, false, dAnim));
   } else {
     discardEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.84rem">Сброс пуст</span>`;
   }
+  gameState.discardShouldAnimate = false;
 
   document.getElementById("turn-banner").textContent = isMyTurn ? "🔥 Ваш ход!" : `⏳ Ходит: ${currentPlayer ? currentPlayer.name : "..."}`;
   document.getElementById("turns-left-pill").textContent = `Осталось взять карт: ${gameState.turnsRemaining}`;
@@ -1946,6 +1951,7 @@ async function playSelectedCombo() {
   gameState.selectedIndices = [];
   gameState.lastDrawnIndex = -1;
   gameState.discardAnimCounter++;
+  gameState.discardShouldAnimate = true;
 
   playTone(660, "triangle", 0.18);
   triggerPixiEffect(0xf5b942);
@@ -2044,6 +2050,7 @@ async function executeCardPlay(player, handIndex, cx = null, cy = null) {
   gameState.discard.push(cardType);
   gameState.lastDrawnIndex = -1;
   gameState.discardAnimCounter++;
+  gameState.discardShouldAnimate = true;
   playTone(580, "triangle", 0.15);
   triggerPixiEffect(0x38bdf8, cx, cy);
 
