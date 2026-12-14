@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Wfj5Q3aXNxFp_15j4yf6wMfPG9LrArAwiNvomkPadEWBOtEIBON276XzGW9RUsnmRY3gucXuBqoTl_ye4XeRILddD5jMUbOe11qpZJmcZ_ztRBBK51Fj1SYPWSCkMOvff233xB7o1FUeFKMKmvN2G7Wly-ATZiWjPXdApnQNszEsoJa6AmYNmY8b9EvlSIzvwHIQx8zpJ7g2ihqHfI9dM10b9hiK4TCpg1bqT5JYSIsxskukC4sK9TCAHnlFJ0FeVg9rEvcQQMdzodB7yj8srfqZROQ5bzjwpmLzoV8F3m8zG1qNtXicE3Ci19ERJVCA" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=yzpbkpL1luzChO-3Xy8giRIVyXAr3WpvtnZwMtnf3rH1hbZ1_MgtIFzr2kYGAQgSxyg2gXD7iRYEebS1ZNRHlR77nw7ZcKSZIBTwLIncK0Qp4bFwSH5B-MFv69ThRd_cnBlOr0dssJief-ea1Oh6XrYyb_sf5yM6XZTE8fdQwNZ4zBQrWz5ldsy_sIVuarNrXgXdCPSu9HZuldx_yv64YP5blcF-mMJ1QsaZkZqx1UuWEHYjHec_pVCJk2wbB98RpB184ONaWrnjYD64HUYdf_FgG91CBd4CzSkMMVEzUsxWZ6s_o8Sm2knUtDeeo1xy" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -1316,87 +1316,252 @@ const CARD_DEFS = {
     theme: "theme-exploding",
     sortOrder: 90,
     desc: "БАБАХ! Вы выбываете без Огнеупорного щита.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="30" fill="#ff6a00"/><path d="M50 10 L62 32 L85 24 L72 46 L90 62 L65 67 L70 90 L50 74 L30 90 L35 67 L10 62 L28 46 L15 24 L38 32 Z" fill="#ff3d00"/><circle cx="40" cy="49" r="5" fill="#fff"/><circle cx="60" cy="49" r="5" fill="#fff"/><circle cx="40" cy="49" r="2.5" fill="#180404"/><circle cx="60" cy="49" r="2.5" fill="#180404"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="expAura" cx="50%" cy="45%" r="55%">
+          <stop offset="0%" stop-color="#fff7ed"/>
+          <stop offset="45%" stop-color="#ff6a00"/>
+          <stop offset="100%" stop-color="#7f1d1d" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="expBody" x1="20%" y1="15%" x2="80%" y2="85%">
+          <stop offset="0%" stop-color="#fde047"/>
+          <stop offset="50%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#450a0a"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="52" r="45" fill="url(#expAura)"/>
+      <path d="M50 8 L61 28 L84 18 L73 41 L92 54 L69 62 L76 86 L55 73 L46 92 L39 71 L16 80 L27 57 L8 45 L31 37 Z" fill="url(#expBody)" stroke="#fed7aa" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M35 34 L27 16 L43 27 Z M65 34 L73 16 L57 27 Z" fill="#fef08a" stroke="#991b1b" stroke-width="1.5"/>
+      <ellipse cx="50" cy="54" rx="22" ry="20" fill="#991b1b" stroke="#fde047" stroke-width="2"/>
+      <path d="M34 45 L46 49 L35 53 Z" fill="#fff"/>
+      <path d="M66 45 L54 49 L65 53 Z" fill="#fff"/>
+      <circle cx="41" cy="49" r="2.3" fill="#180404"/>
+      <circle cx="59" cy="49" r="2.3" fill="#180404"/>
+      <path d="M39 63 L45 59 L50 64 L55 59 L61 63" fill="none" stroke="#fef08a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
   },
   defuse: {
     name: "Огнеупорный щит",
     theme: "theme-defuse",
     sortOrder: 10,
     desc: "Спасает от взрыва и прячет Дракончика в колоду.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L84 24 V52 C84 73 68 86 50 92 C32 86 16 73 16 52 V24 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="3.5"/><path d="M37 52 L46 61 L65 41" fill="none" stroke="#ecfdf5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="shOuter" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#a7f3d0"/>
+          <stop offset="48%" stop-color="#10b981"/>
+          <stop offset="100%" stop-color="#064e3b"/>
+        </linearGradient>
+        <linearGradient id="shInner" x1="50%" y1="0%" x2="50%" y2="100%">
+          <stop offset="0%" stop-color="#047857"/>
+          <stop offset="100%" stop-color="#022c22"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 9 L85 22 V52 C85 74 68 87 50 93 C32 87 15 74 15 52 V22 Z" fill="url(#shOuter)" stroke="#ecfdf5" stroke-width="3"/>
+      <path d="M50 18 L75 28 V52 C75 68 63 78 50 83 C37 78 25 68 25 52 V28 Z" fill="url(#shInner)" stroke="#6ee7b7" stroke-width="1.5"/>
+      <circle cx="50" cy="18" r="3" fill="#fef08a"/>
+      <circle cx="25" cy="28" r="2.5" fill="#a7f3d0"/>
+      <circle cx="75" cy="28" r="2.5" fill="#a7f3d0"/>
+      <path d="M35 52 L45 62 L66 39" fill="none" stroke="#6ee7b7" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M32 23 L46 37" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.45"/>
+    </svg>`
   },
   attack: {
     name: "Рёв дракона",
     theme: "theme-attack",
     sortOrder: 20,
     desc: "Без взятия карты! Следующий ходит 2 раза.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M22 72 L76 18 L84 26 L30 80 Z" fill="#fed7aa"/><path d="M78 72 L24 18 L16 26 L70 80 Z" fill="#fdba74"/><circle cx="50" cy="50" r="16" fill="#ea580c" stroke="#fff" stroke-width="3"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="atkWing" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff7ed"/>
+          <stop offset="55%" stop-color="#fb923c"/>
+          <stop offset="100%" stop-color="#7c2d12"/>
+        </linearGradient>
+        <radialGradient id="atkWave" cx="50%" cy="50%" r="55%">
+          <stop offset="0%" stop-color="#fef08a"/>
+          <stop offset="55%" stop-color="#f97316"/>
+          <stop offset="100%" stop-color="#9a3412" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <circle cx="50" cy="50" r="42" fill="url(#atkWave)"/>
+      <path d="M16 74 L68 18 L82 22 L32 82 Z" fill="url(#atkWing)" stroke="#ffedd5" stroke-width="2"/>
+      <path d="M84 74 L32 18 L18 22 L68 82 Z" fill="url(#atkWing)" stroke="#ffedd5" stroke-width="2"/>
+      <path d="M50 28 L66 50 L50 72 L34 50 Z" fill="#ea580c" stroke="#fffbeb" stroke-width="2.5"/>
+      <circle cx="50" cy="50" r="7" fill="#fef08a"/>
+    </svg>`
   },
   skip: {
     name: "Улететь",
     theme: "theme-skip",
     sortOrder: 25,
     desc: "Завершает ваш ход без взятия карты.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M14 58 C24 24 55 19 86 28 C68 42 62 55 68 73 C52 62 34 64 14 58 Z" fill="#7dd3fc" stroke="#f0f9ff" stroke-width="3"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="skGrad" x1="10%" y1="15%" x2="90%" y2="85%">
+          <stop offset="0%" stop-color="#f0f9ff"/>
+          <stop offset="50%" stop-color="#38bdf8"/>
+          <stop offset="100%" stop-color="#075985"/>
+        </linearGradient>
+      </defs>
+      <path d="M12 58 C20 24 52 16 88 24 C74 36 69 47 75 59 C60 52 46 54 34 64 L44 76 C29 73 19 67 12 58 Z" fill="url(#skGrad)" stroke="#e0f2fe" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M26 52 Q50 36 74 30" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+      <circle cx="80" cy="24" r="3.5" fill="#fef08a"/>
+    </svg>`
   },
   seethefuture: {
     name: "Око провидца",
     theme: "theme-seethefuture",
     sortOrder: 30,
     desc: "Показывает 3 верхние карты колоды.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M10 50 Q50 14 90 50 Q50 86 10 50 Z" fill="#f3e8ff" stroke="#c084fc" stroke-width="3.5"/><circle cx="50" cy="50" r="16" fill="#7e22ce"/><circle cx="50" cy="50" r="7" fill="#1e1b4b"/><circle cx="44" cy="44" r="3" fill="#fff"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="eyeOrb" cx="42%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#f5d0fe"/>
+          <stop offset="48%" stop-color="#9333ea"/>
+          <stop offset="100%" stop-color="#2e1065"/>
+        </radialGradient>
+      </defs>
+      <path d="M8 50 Q50 13 92 50 Q50 87 8 50 Z" fill="#faf5ff" stroke="#e9d5ff" stroke-width="3"/>
+      <circle cx="50" cy="50" r="19" fill="url(#eyeOrb)" stroke="#581c87" stroke-width="2"/>
+      <circle cx="50" cy="50" r="12" fill="none" stroke="#f3e8ff" stroke-width="1.2" stroke-dasharray="3 2" opacity="0.7"/>
+      <ellipse cx="50" cy="50" rx="5" ry="9" fill="#090514"/>
+      <circle cx="43" cy="42" r="4" fill="#fff"/>
+      <circle cx="57" cy="56" r="2" fill="#fae8ff"/>
+    </svg>`
   },
   shuffle: {
-    type: "shuffle",
     name: "Вихрь хвостов",
     theme: "theme-shuffle",
     sortOrder: 35,
     desc: "Перемешивает колоду.",
-    svg: `<svg viewBox="0 0 100 100"><path d="M22 35 H68 L58 24 M78 65 H32 L42 76" fill="none" stroke="#fef08a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="shufG1" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="60%" stop-color="#facc15"/>
+          <stop offset="100%" stop-color="#ca8a04"/>
+        </linearGradient>
+      </defs>
+      <circle cx="50" cy="50" r="34" fill="rgba(250, 204, 21, 0.14)" stroke="#fde047" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <path d="M22 33 C42 33 48 67 74 67 M74 67 L63 57 M74 67 L63 77" fill="none" stroke="url(#shufG1)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M22 67 C42 67 48 33 74 33 M74 33 L63 23 M74 33 L63 43" fill="none" stroke="#fffbeb" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>`
   },
   favor: {
-    type: "favor",
     name: "Дань дракону",
     theme: "theme-favor",
     sortOrder: 40,
     desc: "Соперник отдаёт вам 1 случайную карту.",
-    svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 82,42 50,86 18,42" fill="#fb7185" stroke="#ffe4e6" stroke-width="3"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="favTop" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fff1f2"/>
+          <stop offset="55%" stop-color="#fb7185"/>
+          <stop offset="100%" stop-color="#be123c"/>
+        </linearGradient>
+        <linearGradient id="favLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#f43f5e"/>
+          <stop offset="100%" stop-color="#881337"/>
+        </linearGradient>
+      </defs>
+      <polygon points="28,22 72,22 87,42 50,89 13,42" fill="url(#favLeft)" stroke="#ffe4e6" stroke-width="2.8" stroke-linejoin="round"/>
+      <polygon points="28,22 72,22 64,42 36,42" fill="url(#favTop)"/>
+      <polygon points="36,42 64,42 50,89" fill="#e11d48" opacity="0.65"/>
+      <line x1="13" y1="42" x2="87" y2="42" stroke="#fecdd3" stroke-width="2"/>
+    </svg>`
   },
   dragon_ruby: {
-    type: "dragon_ruby",
     name: "Рубиновый дракон",
     theme: "theme-dragon-ruby",
     isCombo: true,
     sortOrder: 50,
     desc: "2 одинаковых — кража карты у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#dc2626"/><circle cx="40" cy="48" r="4.5" fill="#fef08a"/><circle cx="60" cy="48" r="4.5" fill="#fef08a"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="drRubyGrad" cx="40%" cy="35%" r="62%">
+          <stop offset="0%" stop-color="#fecaca"/>
+          <stop offset="48%" stop-color="#ef4444"/>
+          <stop offset="100%" stop-color="#7f1d1d"/>
+        </radialGradient>
+      </defs>
+      <path d="M31 36 L20 13 L44 26 Z M69 36 L80 13 L56 26 Z" fill="#fca5a5" stroke="#7f1d1d" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="50" cy="55" r="29" fill="url(#drRubyGrad)" stroke="#fee2e2" stroke-width="2.5"/>
+      <path d="M31 44 L45 48 L33 52 Z" fill="#fef08a"/>
+      <path d="M69 44 L55 48 L67 52 Z" fill="#fef08a"/>
+      <circle cx="40" cy="48" r="2.2" fill="#450a0a"/>
+      <circle cx="60" cy="48" r="2.2" fill="#450a0a"/>
+      <path d="M38 65 Q44 71 50 66 Q56 71 62 65" fill="none" stroke="#fff1f2" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_emerald: {
-    type: "dragon_emerald",
     name: "Изумрудный дракон",
     theme: "theme-dragon-emerald",
     isCombo: true,
     sortOrder: 51,
     desc: "2 одинаковых — кража карты у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#16a34a"/><circle cx="40" cy="48" r="4.5" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#fff"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="drEmeGrad" cx="40%" cy="35%" r="62%">
+          <stop offset="0%" stop-color="#bbf7d0"/>
+          <stop offset="48%" stop-color="#22c55e"/>
+          <stop offset="100%" stop-color="#14532d"/>
+        </radialGradient>
+      </defs>
+      <path d="M29 36 L17 16 L43 26 Z M71 36 L83 16 L57 26 Z" fill="#86efac" stroke="#14532d" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="50" cy="55" r="29" fill="url(#drEmeGrad)" stroke="#dcfce7" stroke-width="2.5"/>
+      <ellipse cx="40" cy="49" rx="5" ry="5.5" fill="#fff"/>
+      <ellipse cx="60" cy="49" rx="5" ry="5.5" fill="#fff"/>
+      <circle cx="40" cy="49" r="2.3" fill="#052e16"/>
+      <circle cx="60" cy="49" r="2.3" fill="#052e16"/>
+      <path d="M39 66 Q50 61 61 66" fill="none" stroke="#f0fdf4" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_sapphire: {
-    type: "dragon_sapphire",
     name: "Сапфировый дракон",
     theme: "theme-dragon-sapphire",
     isCombo: true,
     sortOrder: 52,
     desc: "2 одинаковых — кража карты у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#2563eb"/><circle cx="40" cy="48" r="4.5" fill="#fde047"/><circle cx="60" cy="48" r="4.5" fill="#fde047"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="drSapGrad" cx="40%" cy="35%" r="62%">
+          <stop offset="0%" stop-color="#bfdbfe"/>
+          <stop offset="48%" stop-color="#3b82f6"/>
+          <stop offset="100%" stop-color="#1e3a8a"/>
+        </radialGradient>
+      </defs>
+      <polygon points="50,10 59,29 41,29" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="50" cy="55" r="29" fill="url(#drSapGrad)" stroke="#eff6ff" stroke-width="2.5"/>
+      <ellipse cx="40" cy="49" rx="5" ry="5.5" fill="#fef08a"/>
+      <ellipse cx="60" cy="49" rx="5" ry="5.5" fill="#fef08a"/>
+      <circle cx="40" cy="49" r="2.3" fill="#172554"/>
+      <circle cx="60" cy="49" r="2.3" fill="#172554"/>
+      <path d="M39 66 Q50 72 61 66" fill="none" stroke="#eff6ff" stroke-width="3" stroke-linecap="round"/>
+    </svg>`
   },
   dragon_amber: {
-    type: "dragon_amber",
     name: "Янтарный дракон",
     theme: "theme-dragon-amber",
     isCombo: true,
     sortOrder: 53,
     desc: "2 одинаковых — кража карты у соперника.",
-    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#d97706"/><circle cx="40" cy="48" r="4.5" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#fff"/></svg>`
+    svg: `<svg viewBox="0 0 100 100">
+      <defs>
+        <radialGradient id="drAmbGrad" cx="40%" cy="35%" r="62%">
+          <stop offset="0%" stop-color="#fef9c3"/>
+          <stop offset="48%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#78350f"/>
+        </radialGradient>
+      </defs>
+      <path d="M32 36 L24 16 L43 26 Z M68 36 L76 16 L57 26 Z" fill="#fde68a" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="50" cy="55" r="29" fill="url(#drAmbGrad)" stroke="#fffbeb" stroke-width="2.5"/>
+      <ellipse cx="40" cy="49" rx="5" ry="5.5" fill="#fff"/>
+      <ellipse cx="60" cy="49" rx="5" ry="5.5" fill="#fff"/>
+      <circle cx="40" cy="49" r="2.3" fill="#451a03"/>
+      <circle cx="60" cy="49" r="2.3" fill="#451a03"/>
+      <polygon points="45,59 55,59 50,69" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+    </svg>`
   }
 };
 
