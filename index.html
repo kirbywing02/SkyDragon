@@ -6,19 +6,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
-<title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Zc3eXh53hu_OjBGCbma_MslwzKtCNZyz1MjLFwprl2oNJYGHuIWNww_50KqPefjFygx1moNDJmGXjlX3CIlM0wjThZIF28DOs4559zjazdhIHoXjBsigXnLuRSjSzkwVGxQnXYftBTBo8WM3pvAEKsCpbzxhAeeMC9JXqozNYNTHtAqYSGP9Ia2vm_alqx7_vw7loNvwsvddnM2pS8nWcscsn7HWdI2eDuFQpMD_1BqdwyLnwHpg3OKMVxeHAL8olcqHLELbBZD4sWv6aBwkJug8gXujg4azBy_PD5a9XjSmhTp5xQtG8kZSLI5huHYb" charset="UTF-8"></script><style>
+<title>Взрывные Дракончики — Карточная онлайн-игра (PixiJS + Firebase)</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=jbs7p8-VNepZcgnyQ5fAHS8ciIhE4td2rOs-uZxA4ecCevBUX9M2IiAPUFHVA1oGE2nrOu00kmqFWutDfv_wNhxDdLb5OK74sWHk2yn_UMqMQfYdivRVSIUnMDhJSC5IhyXziX9sJFjhnEULLRbuCMiYhmV5MXJ-UBiSvssYuKw4CCZUPCzgkfdm-SEySFikFLmd08s-lVAfnlnlLM6hR95SJtdsCG3TqqgZT6elGwlC_yWbu7-BPYHlvJb_l9PzposrMwKiRSCMN0fD_ZVpuS52VbhS7RCDgbrJxIxe1pN5E_bfcL9RzYxCYnb-5fsu" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
-    --bg-card-back: #281f42;
     --gold: #f5b942;
     --gold-light: #ffe08a;
     --fire: #ff512f;
     --text-main: #f4f1fa;
     --text-muted: #a69ec2;
-    --border-subtle: rgba(255, 255, 255, 0.12);
-    --shadow-card: 0 12px 28px rgba(0, 0, 0, 0.55);
+    --border-subtle: rgba(255, 255, 255, 0.14);
   }
 
   * {
@@ -30,8 +28,12 @@
   }
 
   body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: radial-gradient(circle at 50% 20%, #2a1e47 0%, #120e1c 75%);
+    font-family: 'Rubik', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background:
+      radial-gradient(circle at 50% 15%, rgba(124, 58, 237, 0.28) 0%, transparent 52%),
+      radial-gradient(circle at 15% 85%, rgba(255, 81, 47, 0.15) 0%, transparent 45%),
+      radial-gradient(circle at 85% 85%, rgba(245, 185, 66, 0.14) 0%, transparent 45%),
+      linear-gradient(180deg, #171226 0%, #0d0916 100%);
     color: var(--text-main);
     min-height: 100dvh;
     overflow-x: hidden;
@@ -40,13 +42,23 @@
     padding-bottom: env(safe-area-inset-bottom);
   }
 
-  /* --- HEADER --- */
+  body.screen-shake {
+    animation: tableShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  }
+
+  @keyframes tableShake {
+    10%, 90% { transform: translate3d(-2px, 1px, 0); }
+    20%, 80% { transform: translate3d(3px, -2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
+    40%, 60% { transform: translate3d(4px, -1px, 0); }
+  }
+
   header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 24px;
-    padding-top: calc(12px + env(safe-area-inset-top));
+    padding: 10px 20px;
+    padding-top: calc(10px + env(safe-area-inset-top));
     background: rgba(18, 14, 28, 0.88);
     border-bottom: 1px solid var(--border-subtle);
     backdrop-filter: blur(8px);
@@ -57,10 +69,9 @@
   .logo {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 1.25rem;
+    gap: 8px;
+    font-size: 1.15rem;
     font-weight: 800;
-    letter-spacing: 0.5px;
     background: linear-gradient(90deg, #ff6a3d, #f5b942);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -68,13 +79,13 @@
 
   .header-controls {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     align-items: center;
     flex-wrap: wrap;
   }
 
   .badge-status {
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     padding: 4px 10px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.08);
@@ -85,7 +96,7 @@
   .badge-status.online {
     color: #5ef29c;
     border-color: rgba(94, 242, 156, 0.4);
-    background: rgba(94, 242, 156, 0.1);
+    background: rgba(94, 242, 156, 0.12);
   }
 
   button {
@@ -115,53 +126,53 @@
   .btn-primary {
     background: linear-gradient(135deg, #ff512f, #dd2476);
     color: #fff;
-    padding: 12px 22px;
-    font-size: 1rem;
+    padding: 12px 20px;
+    font-size: 0.98rem;
     box-shadow: 0 6px 20px rgba(221, 36, 118, 0.4);
   }
 
   .btn-gold {
     background: linear-gradient(135deg, #f5b942, #e08e1b);
     color: #1a1205;
-    padding: 11px 20px;
-    font-size: 0.95rem;
+    padding: 11px 18px;
+    font-size: 0.94rem;
     box-shadow: 0 6px 18px rgba(245, 185, 66, 0.35);
   }
 
   .btn-ghost {
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-main);
-    padding: 8px 14px;
-    font-size: 0.88rem;
+    padding: 8px 12px;
+    font-size: 0.85rem;
     border: 1px solid var(--border-subtle);
   }
 
-  /* --- LOBBY / MENU --- */
   .screen {
     flex: 1;
     display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 16px;
   }
 
   .screen.active {
     display: flex;
   }
 
+  /* --- LOBBY --- */
   .lobby-card {
-    background: var(--bg-panel);
+    background: rgba(29, 23, 46, 0.94);
     border: 1px solid var(--border-subtle);
     border-radius: 22px;
-    padding: 32px;
+    padding: 28px;
     max-width: 540px;
     width: 100%;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
   }
 
   .lobby-title {
-    font-size: 2rem;
+    font-size: 1.9rem;
     text-align: center;
     margin-bottom: 6px;
     background: linear-gradient(90deg, #ff7b54, #ffd56b);
@@ -172,18 +183,18 @@
   .lobby-sub {
     text-align: center;
     color: var(--text-muted);
-    font-size: 0.92rem;
-    margin-bottom: 24px;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
   }
 
   .tabs {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 8px;
-    background: rgba(0, 0, 0, 0.25);
+    background: rgba(0, 0, 0, 0.28);
     padding: 6px;
     border-radius: 14px;
-    margin-bottom: 20px;
+    margin-bottom: 18px;
   }
 
   .tab-btn {
@@ -191,34 +202,33 @@
     background: transparent;
     color: var(--text-muted);
     border-radius: 10px;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
 
   .tab-btn.active {
     background: #332852;
     color: #fff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   }
 
   .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .form-group label {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     color: var(--text-muted);
     margin-bottom: 6px;
   }
 
   input, select {
     width: 100%;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-radius: 10px;
     border: 1px solid var(--border-subtle);
-    background: rgba(0, 0, 0, 0.32);
+    background: rgba(0, 0, 0, 0.34);
     color: #fff;
-    font-size: 1rem;
+    font-size: 0.96rem;
     outline: none;
   }
 
@@ -236,13 +246,13 @@
     background: rgba(0, 0, 0, 0.28);
     border: 1px dashed rgba(245, 185, 66, 0.45);
     border-radius: 14px;
-    padding: 16px;
+    padding: 14px;
     margin-top: 14px;
     text-align: center;
   }
 
   .room-code-display {
-    font-size: 2rem;
+    font-size: 1.9rem;
     font-weight: 900;
     letter-spacing: 6px;
     color: var(--gold);
@@ -251,7 +261,7 @@
 
   .player-list {
     list-style: none;
-    margin: 12px 0;
+    margin: 10px 0;
     text-align: left;
   }
 
@@ -262,39 +272,51 @@
     margin-bottom: 6px;
     display: flex;
     justify-content: space-between;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
 
-  /* --- GAME TABLE --- */
+  /* --- GAME TABLE + PIXI STAGE --- */
   #game-screen {
     justify-content: space-between;
-    padding: 14px 20px 20px;
-    gap: 12px;
+    padding: 10px 16px 14px;
+    gap: 8px;
+    position: relative;
+  }
+
+  #pixi-stage {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #game-screen > *:not(#pixi-stage) {
+    position: relative;
+    z-index: 2;
   }
 
   .opponents-bar {
     display: flex;
     justify-content: center;
-    gap: 16px;
+    gap: 12px;
     flex-wrap: wrap;
     width: 100%;
     max-width: 1100px;
   }
 
   .opponent-seat {
-    background: rgba(29, 23, 46, 0.9);
+    background: rgba(29, 23, 46, 0.88);
+    backdrop-filter: blur(6px);
     border: 2px solid var(--border-subtle);
-    border-radius: 16px;
-    padding: 10px 16px;
-    min-width: 185px;
-    transition: all 0.25s ease;
-    position: relative;
+    border-radius: 14px;
+    padding: 8px 14px;
+    min-width: 170px;
+    transition: all 0.2s ease;
   }
 
   .opponent-seat.active-turn {
     border-color: var(--gold);
-    box-shadow: 0 0 22px rgba(245, 185, 66, 0.35);
-    transform: translateY(-2px);
+    box-shadow: 0 0 20px rgba(245, 185, 66, 0.35);
   }
 
   .opponent-seat.eliminated {
@@ -304,41 +326,23 @@
 
   .seat-name {
     font-weight: 700;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     display: flex;
     justify-content: space-between;
-    align-items: center;
     gap: 8px;
   }
 
   .seat-cards {
-    margin-top: 6px;
-    font-size: 0.85rem;
+    margin-top: 4px;
+    font-size: 0.8rem;
     color: var(--text-muted);
-    display: flex;
-    align-items: center;
-    gap: 6px;
   }
 
-  .mini-card-icons {
-    display: flex;
-    gap: 3px;
-  }
-
-  .mini-card {
-    width: 14px;
-    height: 20px;
-    border-radius: 3px;
-    background: linear-gradient(135deg, #4b387a, #2c204d);
-    border: 1px solid rgba(255, 255, 255, 0.25);
-  }
-
-  /* --- CENTER ARENA --- */
   .center-arena {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 28px;
+    gap: 22px;
     flex-wrap: wrap;
     width: 100%;
     max-width: 1100px;
@@ -347,78 +351,79 @@
   .piles-row {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 24px;
+    gap: 18px;
   }
 
   .deck-pile, .discard-pile {
-    width: 156px;
-    height: 222px;
-    border-radius: 18px;
-    position: relative;
+    width: 148px;
+    height: 204px;
+    border-radius: 16px;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s ease;
+    transition: transform 0.18s ease;
   }
 
   .deck-pile {
-    background: linear-gradient(145deg, #322359, #1b1233);
-    border: 2px solid rgba(245, 185, 66, 0.55);
-    box-shadow: 6px 6px 0 #150e29, 12px 12px 0 #0d081a, var(--shadow-card);
+    background:
+      radial-gradient(circle at 50% 25%, rgba(255, 213, 107, 0.24), transparent 65%),
+      linear-gradient(150deg, #3b286b 0%, #211540 55%, #130b26 100%);
+    border: 2px solid rgba(245, 185, 66, 0.75);
+    box-shadow: 5px 5px 0 #191030, 10px 10px 0 #110a22, 0 16px 32px rgba(0, 0, 0, 0.7);
     cursor: pointer;
     text-align: center;
-    padding: 14px;
+    padding: 10px;
   }
 
   .deck-pile:hover {
     transform: translateY(-4px) scale(1.02);
-    border-color: var(--gold-light);
   }
 
   .deck-count {
-    font-size: 2.2rem;
+    font-size: 2rem;
     font-weight: 900;
     color: var(--gold);
-    line-height: 1;
-    margin: 8px 0 4px;
+    line-height: 1.05;
+    margin: 4px 0;
   }
 
   .risk-meter {
-    margin-top: 8px;
-    font-size: 0.76rem;
-    padding: 4px 8px;
+    margin-top: 6px;
+    font-size: 0.74rem;
+    padding: 3px 8px;
     border-radius: 999px;
-    background: rgba(255, 81, 47, 0.2);
+    background: rgba(255, 81, 47, 0.22);
     color: #ff9c8a;
-    border: 1px solid rgba(255, 81, 47, 0.4);
+    border: 1px solid rgba(255, 81, 47, 0.42);
   }
 
   .discard-pile {
-    border: 2px dashed rgba(255, 255, 255, 0.2);
-    background: rgba(0, 0, 0, 0.22);
+    border: 2px solid rgba(255, 255, 255, 0.16);
+    background: rgba(9, 6, 18, 0.58);
+    padding: 6px;
   }
 
   .status-panel {
-    background: rgba(29, 23, 46, 0.88);
+    background: rgba(29, 23, 46, 0.9);
+    backdrop-filter: blur(6px);
     border: 1px solid var(--border-subtle);
     border-radius: 16px;
-    padding: 14px 18px;
-    width: 310px;
+    padding: 12px 16px;
+    width: 300px;
     max-width: 92vw;
   }
 
   .turn-banner {
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 800;
     color: var(--gold);
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
 
   .turns-left-pill {
     display: inline-block;
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     background: rgba(255, 81, 47, 0.25);
     color: #ffb4a6;
     padding: 2px 8px;
@@ -427,55 +432,29 @@
   }
 
   .log-box {
-    height: 112px;
+    height: 104px;
     overflow-y: auto;
-    font-size: 0.83rem;
+    font-size: 0.82rem;
     color: var(--text-muted);
-    background: rgba(0, 0, 0, 0.28);
+    background: rgba(0, 0, 0, 0.3);
     border-radius: 10px;
     padding: 8px 10px;
-    line-height: 1.4;
+    line-height: 1.38;
   }
 
   .log-entry {
     margin-bottom: 4px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.04);
-    padding-bottom: 3px;
+    padding-bottom: 2px;
   }
 
-  /* --- NOPE BAR --- */
-  .nope-banner {
-    display: none;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    background: linear-gradient(90deg, #3b155e, #6b1d7a);
-    border: 2px solid #e066ff;
-    padding: 10px 18px;
-    border-radius: 14px;
-    width: 100%;
-    max-width: 720px;
-    box-shadow: 0 0 28px rgba(224, 102, 255, 0.4);
-    animation: pulseGlow 1.1s infinite alternate;
-  }
-
-  .nope-banner.visible {
-    display: flex;
-  }
-
-  @keyframes pulseGlow {
-    from { box-shadow: 0 0 14px rgba(224, 102, 255, 0.35); }
-    to { box-shadow: 0 0 28px rgba(224, 102, 255, 0.75); }
-  }
-
-  /* --- PLAYER HAND & CARDS --- */
   .player-zone {
     width: 100%;
     max-width: 1200px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
   }
 
   .hand-actions {
@@ -488,7 +467,7 @@
   }
 
   .hand-hint {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     color: var(--text-muted);
     text-align: center;
   }
@@ -497,49 +476,48 @@
     display: flex;
     justify-content: center;
     align-items: flex-end;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
-    padding: 10px 8px 4px;
-    min-height: 235px;
+    padding: 8px 6px 4px;
+    min-height: 215px;
     width: 100%;
   }
 
   .game-card {
-    width: 158px;
-    height: 224px;
+    width: 148px;
+    height: 206px;
     border-radius: 16px;
-    padding: 10px;
+    padding: 9px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     position: relative;
     overflow: hidden;
-    box-shadow: var(--shadow-card);
-    border: 2px solid rgba(255, 255, 255, 0.28);
-    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+    border: 2px solid rgba(255, 255, 255, 0.34);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     cursor: pointer;
     flex-shrink: 0;
   }
 
-  .game-card::before {
+  .game-card::after {
     content: "";
     position: absolute;
-    inset: 0;
-    background: linear-gradient(125deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0) 45%, rgba(255,255,255,0.12) 100%);
+    inset: 4px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
     pointer-events: none;
   }
 
   .game-card:hover {
-    transform: translateY(-14px) scale(1.04);
-    z-index: 10;
-    box-shadow: 0 18px 34px rgba(0, 0, 0, 0.75);
+    transform: translateY(-10px) scale(1.03);
     border-color: #fff;
   }
 
   .game-card.selected {
-    transform: translateY(-18px) scale(1.05);
-    border-color: var(--gold);
-    box-shadow: 0 0 25px rgba(245, 185, 66, 0.85);
+    transform: translateY(-14px) scale(1.04);
+    border-color: var(--gold-light);
+    box-shadow: 0 0 24px rgba(245, 185, 66, 0.85);
   }
 
   .selected-badge {
@@ -556,7 +534,6 @@
     display: inline-block;
   }
 
-  /* Card Themes */
   .theme-exploding { background: linear-gradient(160deg, #5c0a0a 0%, #b81d13 55%, #ff6a00 100%); border-color: #ff9e44; }
   .theme-defuse    { background: linear-gradient(160deg, #0b3d2e 0%, #167a5b 55%, #2dd4bf 100%); border-color: #5eead4; }
   .theme-attack    { background: linear-gradient(160deg, #4a150b 0%, #9a3412 55%, #f97316 100%); border-color: #fdba74; }
@@ -569,21 +546,18 @@
   .theme-dragon-emerald { background: linear-gradient(160deg, #052e16 0%, #166534 60%, #22c55e 100%); }
   .theme-dragon-sapphire{ background: linear-gradient(160deg, #172554 0%, #1e40af 60%, #3b82f6 100%); }
   .theme-dragon-amber   { background: linear-gradient(160deg, #451a03 0%, #b45309 60%, #f59e0b 100%); }
-  .theme-dragon-crystal { background: linear-gradient(160deg, #1e1b4b 0%, #4338ca 60%, #818cf8 100%); }
 
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 4px;
-    font-size: 0.74rem;
+    font-size: 0.7rem;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.4px;
-    background: rgba(0, 0, 0, 0.35);
-    padding: 4px 7px;
+    background: rgba(0, 0, 0, 0.45);
+    padding: 4px 6px;
     border-radius: 7px;
-    z-index: 2;
   }
 
   .card-art {
@@ -591,28 +565,24 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 4px 0;
-    z-index: 2;
   }
 
   .card-art svg {
-    width: 82px;
-    height: 82px;
-    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.55));
+    width: 80px;
+    height: 80px;
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
   }
 
   .card-desc {
-    font-size: 0.72rem;
-    line-height: 1.25;
+    font-size: 0.68rem;
+    line-height: 1.22;
     text-align: center;
-    background: rgba(0, 0, 0, 0.42);
-    padding: 6px;
+    background: rgba(10, 7, 18, 0.62);
+    padding: 5px 6px;
     border-radius: 8px;
-    color: #f8fafc;
-    z-index: 2;
   }
 
-  /* --- MODALS & OVERLAYS --- */
+  /* --- MODALS --- */
   .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -621,7 +591,7 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: 18px;
     z-index: 50;
   }
 
@@ -633,10 +603,10 @@
     background: var(--bg-panel);
     border: 1px solid rgba(245, 185, 66, 0.4);
     border-radius: 20px;
-    padding: 26px;
+    padding: 24px;
     max-width: 520px;
     width: 100%;
-    max-height: 88vh;
+    max-height: 88dvh;
     overflow-y: auto;
     box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8);
     text-align: center;
@@ -651,7 +621,7 @@
     display: flex;
     justify-content: center;
     gap: 10px;
-    margin: 16px 0;
+    margin: 14px 0;
     flex-wrap: wrap;
   }
 
@@ -659,391 +629,111 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
-    margin-top: 14px;
+    margin-top: 12px;
   }
 
-  .fx-flash {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 60;
-    opacity: 0;
-    transition: opacity 0.35s ease;
-  }
-
-  /* ===================================================================== */
-  /* СЕНСОРНЫЙ ПРЯМОУГОЛЬНЫЙ ЭКРАН (СМАРТФОНЫ / ПОРТРЕТНАЯ ОРИЕНТАЦИЯ)  */
-  /* ===================================================================== */
   @media (max-width: 768px) {
     header {
       padding: 8px 12px;
       padding-top: calc(8px + env(safe-area-inset-top));
     }
-
     .logo {
-      font-size: 1rem;
-      gap: 6px;
+      font-size: 0.98rem;
     }
-
     .badge-status {
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       padding: 3px 8px;
     }
-
-    .header-controls {
-      gap: 6px;
-    }
-
     .btn-ghost {
-      padding: 7px 10px;
-      font-size: 0.78rem;
+      padding: 7px 9px;
+      font-size: 0.76rem;
       min-height: 36px;
     }
-
-    .screen {
-      padding: 12px;
-    }
-
     .lobby-card {
       padding: 20px 16px;
-      border-radius: 18px;
     }
-
     .lobby-title {
-      font-size: 1.55rem;
+      font-size: 1.5rem;
     }
-
-    .lobby-sub {
-      font-size: 0.84rem;
-      margin-bottom: 16px;
-    }
-
-    .tabs {
+    .tabs, .row-2 {
       grid-template-columns: 1fr;
-      gap: 6px;
-      padding: 5px;
-      margin-bottom: 14px;
     }
-
-    .tab-btn {
-      padding: 11px;
-      font-size: 0.88rem;
-    }
-
-    .row-2 {
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
     .btn-primary, .btn-gold {
       min-height: 46px;
-      padding: 11px 16px;
-      font-size: 0.92rem;
     }
-
-    /* Игровой стол на прямоугольном сенсорном экране */
     #game-screen {
-      padding: 8px 10px 12px;
-      gap: 8px;
       justify-content: flex-start;
+      padding: 8px 10px 12px;
     }
-
     .opponents-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
     }
-
     .opponent-seat {
       min-width: 0;
-      padding: 8px 10px;
-      border-radius: 12px;
+      padding: 7px 9px;
     }
-
     .seat-name {
-      font-size: 0.8rem;
-      gap: 4px;
+      font-size: 0.78rem;
     }
-
-    .seat-cards {
-      margin-top: 4px;
-      font-size: 0.74rem;
-    }
-
-    .mini-card {
-      width: 10px;
-      height: 15px;
-    }
-
     .center-arena {
       flex-direction: column;
       gap: 10px;
     }
-
     .piles-row {
-      gap: 14px;
+      gap: 12px;
       width: 100%;
+      justify-content: center;
     }
-
     .deck-pile, .discard-pile {
-      width: 132px;
-      height: 184px;
-      border-radius: 15px;
-      padding: 10px;
+      width: 130px;
+      height: 178px;
     }
-
-    .deck-pile {
-      box-shadow: 4px 4px 0 #150e29, 8px 8px 0 #0d081a, var(--shadow-card);
-    }
-
-    .deck-count {
-      font-size: 1.85rem;
-      margin: 4px 0 2px;
-    }
-
-    .risk-meter {
-      margin-top: 6px;
-      font-size: 0.7rem;
-      padding: 3px 7px;
-    }
-
     .status-panel {
       width: 100%;
       max-width: 100%;
       padding: 10px 12px;
-      border-radius: 14px;
     }
-
-    .turn-banner {
-      font-size: 0.96rem;
-      margin-bottom: 4px;
-    }
-
-    .turns-left-pill {
-      margin-bottom: 6px;
-      font-size: 0.74rem;
-    }
-
     .log-box {
-      height: 76px;
-      font-size: 0.78rem;
-      padding: 6px 8px;
+      height: 72px;
+      font-size: 0.76rem;
     }
-
-    .player-zone {
-      gap: 6px;
-      margin-top: auto;
-    }
-
-    .hand-actions {
-      flex-direction: column;
-      gap: 6px;
-    }
-
     #play-combo-btn {
       width: 100%;
-      min-height: 48px;
-      font-size: 0.95rem;
+      min-height: 46px;
     }
-
-    .hand-hint {
-      font-size: 0.74rem;
-    }
-
-    /* Горизонтальная сенсорная лента карт с плавным свайпом */
     .hand-container {
-      display: flex;
       flex-wrap: nowrap;
       justify-content: flex-start;
       align-items: center;
       overflow-x: auto;
       scroll-snap-type: x proximity;
       -webkit-overflow-scrolling: touch;
-      gap: 10px;
-      padding: 12px 6px 10px;
-      min-height: 214px;
+      min-height: 204px;
       scrollbar-width: none;
     }
-
     .hand-container::-webkit-scrollbar {
       display: none;
     }
-
     .game-card {
-      width: 142px;
-      height: 198px;
-      border-radius: 14px;
-      padding: 8px;
+      width: 140px;
+      height: 192px;
       scroll-snap-align: center;
     }
-
-    .game-card:hover {
-      transform: translateY(-6px) scale(1.02);
-    }
-
-    .game-card.selected {
-      transform: translateY(-10px) scale(1.03);
-    }
-
-    .card-header {
-      font-size: 0.68rem;
-      padding: 4px 6px;
-    }
-
     .card-art svg {
       width: 68px;
       height: 68px;
     }
-
-    .card-desc {
-      font-size: 0.67rem;
-      padding: 5px;
-    }
-
-    .modal-box {
-      padding: 20px 16px;
-      border-radius: 16px;
-      max-height: 85dvh;
-    }
-
-    .target-btn-list button {
-      min-height: 44px;
-      font-size: 0.88rem;
-    }
   }
-
-  body {
-    font-family: 'Rubik', 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background:
-      radial-gradient(circle at 50% 15%, rgba(124, 58, 237, 0.26) 0%, transparent 50%),
-      radial-gradient(circle at 15% 85%, rgba(255, 81, 47, 0.14) 0%, transparent 45%),
-      radial-gradient(circle at 85% 85%, rgba(245, 185, 66, 0.12) 0%, transparent 45%),
-      linear-gradient(180deg, #171226 0%, #0e0a17 100%);
-  }
-
-  body.screen-shake {
-    animation: tableShake 0.36s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
-  }
-
-  @keyframes tableShake {
-    10%, 90% { transform: translate3d(-2px, 1px, 0); }
-    20%, 80% { transform: translate3d(3px, -2px, 0); }
-    30%, 50%, 70% { transform: translate3d(-4px, 2px, 0); }
-    40%, 60% { transform: translate3d(4px, -1px, 0); }
-  }
-
-  .deck-pile {
-    background:
-      radial-gradient(circle at 50% 25%, rgba(255, 213, 107, 0.22), transparent 65%),
-      linear-gradient(150deg, #3b286b 0%, #211540 55%, #130b26 100%);
-    border: 2px solid rgba(245, 185, 66, 0.72);
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
-      5px 5px 0 #191030,
-      10px 10px 0 #110a22,
-      0 18px 36px rgba(0, 0, 0, 0.75);
-  }
-
-  .discard-pile {
-    border: 2px solid rgba(255, 255, 255, 0.16);
-    background:
-      radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 70%),
-      rgba(9, 6, 18, 0.55);
-    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.65);
-  }
-
-  .game-card {
-    border-radius: 17px;
-    padding: 10px;
-    border: 2px solid rgba(255, 255, 255, 0.34);
-    box-shadow:
-      0 0 0 1px rgba(0, 0, 0, 0.45) inset,
-      0 14px 28px rgba(0, 0, 0, 0.65);
-  }
-
-  .game-card::after {
-    content: "";
-    position: absolute;
-    inset: 5px;
-    border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.22);
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  .game-card::before {
-    background:
-      radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.34) 0%, transparent 42%),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, transparent 48%, rgba(0, 0, 0, 0.25) 100%);
-    z-index: 3;
-  }
-
-  .game-card:hover {
-    transform: translateY(-14px) scale(1.045);
-    box-shadow:
-      0 0 0 1px rgba(255, 255, 255, 0.35) inset,
-      0 22px 40px rgba(0, 0, 0, 0.85),
-      0 0 22px rgba(255, 213, 107, 0.25);
-  }
-
-  .game-card.selected {
-    transform: translateY(-18px) scale(1.055);
-    border-color: var(--gold-light);
-    box-shadow:
-      0 0 0 2px rgba(255, 224, 138, 0.5) inset,
-      0 0 28px rgba(245, 185, 66, 0.85);
-  }
-
-  .card-header {
-    background: linear-gradient(90deg, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.38));
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    padding: 5px 8px;
-    border-radius: 9px;
-    font-size: 0.72rem;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
-  }
-
-  .card-art {
-    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.14), transparent 68%);
-    border-radius: 12px;
-  }
-
-  .card-art svg {
-    width: 92px;
-    height: 92px;
-    filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.65));
-  }
-
-  .card-desc {
-    background: linear-gradient(180deg, rgba(10, 7, 18, 0.58), rgba(10, 7, 18, 0.76));
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    padding: 6px 7px;
-    border-radius: 9px;
-    font-size: 0.7rem;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
-  }
-
-  @media (max-width: 768px) {
-    .game-card {
-      width: 146px;
-      height: 204px;
-    }
-    .card-art svg {
-      width: 76px;
-      height: 76px;
-    }
-  }
-
 </style>
 </head>
 <body>
 
-<div id="fx-flash" class="fx-flash"></div>
-
 <header>
   <div class="logo">🐉 ВЗРЫВНЫЕ ДРАКОНЧИКИ</div>
   <div class="header-controls">
-    <span id="net-status-badge" class="badge-status online">Firebase подключён</span>
+    <span id="net-status-badge" class="badge-status online">PixiJS + Firebase</span>
     <button class="btn-ghost" onclick="toggleSound()" id="sound-btn">🔊 Звук</button>
     <button class="btn-ghost" onclick="openModal('rules-modal')">📜 Правила</button>
     <button class="btn-ghost" onclick="returnToMenu()">🏠 Меню</button>
@@ -1054,14 +744,13 @@
 <section id="lobby-screen" class="screen active">
   <div class="lobby-card">
     <h1 class="lobby-title">Взрывные Дракончики</h1>
-    <p class="lobby-sub">Огненная карточная игра на блеф, реакцию и драконью удачу (2–4 игрока)</p>
+    <p class="lobby-sub">Сцена и эффекты на PixiJS • Мультиплеер на Firebase Realtime Database</p>
 
     <div class="tabs">
-      <button class="tab-btn active" id="tab-local" onclick="switchModeTab('local')">🤖 Одиночная / На одном экране</button>
-      <button class="tab-btn" id="tab-online" onclick="switchModeTab('online')">🌐 Онлайн по коду (Firebase)</button>
+      <button class="tab-btn active" id="tab-local" onclick="switchModeTab('local')">🤖 Одиночная с ботами</button>
+      <button class="tab-btn" id="tab-online" onclick="switchModeTab('online')">🌐 Онлайн по коду</button>
     </div>
 
-    <!-- Локальный режим -->
     <div id="panel-local">
       <div class="form-group">
         <label>Ваше имя</label>
@@ -1078,7 +767,6 @@
       <button class="btn-primary" style="width:100%" onclick="startLocalGame()">🔥 Начать игру с ботами</button>
     </div>
 
-    <!-- Онлайн режим -->
     <div id="panel-online" style="display:none">
       <div class="form-group">
         <label>Ваш никнейм в сети</label>
@@ -1094,12 +782,12 @@
       </div>
 
       <div id="online-room-box" class="room-box" style="display:none">
-        <div style="font-size:0.82rem; color:var(--text-muted)">Код вашей комнаты (отправьте друзьям):</div>
+        <div style="font-size:0.82rem; color:var(--text-muted)">Код комнаты (отправьте друзьям):</div>
         <div class="room-code-display" id="display-room-code">----</div>
         <button class="btn-ghost" onclick="copyRoomCode()" style="margin-bottom:10px">📋 Скопировать код</button>
         <ul class="player-list" id="online-players-list"></ul>
         <button class="btn-primary" id="start-online-btn" style="width:100%; display:none" onclick="startOnlineMatch()">🚀 Запустить партию</button>
-        <div id="wait-host-msg" style="font-size:0.85rem; color:var(--text-muted); display:none">Ожидаем, когда создатель комнаты начнёт игру...</div>
+        <div id="wait-host-msg" style="font-size:0.85rem; color:var(--text-muted); display:none">Ожидаем запуск партии создателем комнаты...</div>
       </div>
     </div>
   </div>
@@ -1107,27 +795,21 @@
 
 <!-- ИГРОВОЙ СТОЛ -->
 <section id="game-screen" class="screen">
-  <div class="opponents-bar" id="opponents-bar"></div>
+  <div id="pixi-stage"></div>
 
-  <div id="nope-banner" class="nope-banner">
-    <div>
-      <strong style="color:#f5d0fe">⚡ Сыграна карта действия!</strong>
-      <div id="nope-action-text" style="font-size:0.85rem">Успейте отменить «Магическим барьером»!</div>
-    </div>
-    <button class="btn-gold" onclick="triggerNopeReaction()">🛡️ НЕЕТЬ! (<span id="nope-timer">4</span>с)</button>
-  </div>
+  <div class="opponents-bar" id="opponents-bar"></div>
 
   <div class="center-arena">
     <div class="piles-row">
-      <div class="deck-pile" onclick="handleDrawClick()" title="Нажмите, чтобы завершить ход и взять карту">
+      <div class="deck-pile" id="deck-pile-el" onclick="handleDrawClick()" title="Нажмите, чтобы взять карту">
         <div style="font-size:1.7rem">🥚🔥</div>
         <div class="deck-count" id="deck-count">0</div>
-        <div style="font-size:0.78rem; font-weight:700">ВЗЯТЬ КАРТУ</div>
+        <div style="font-size:0.76rem; font-weight:700">ВЗЯТЬ КАРТУ</div>
         <div class="risk-meter" id="risk-meter">Риск взрыва: 0%</div>
       </div>
 
       <div class="discard-pile" id="discard-pile">
-        <span style="color:var(--text-muted); font-size:0.85rem">Сброс пуст</span>
+        <span style="color:var(--text-muted); font-size:0.84rem">Сброс пуст</span>
       </div>
     </div>
 
@@ -1141,53 +823,50 @@
   <div class="player-zone">
     <div class="hand-actions">
       <button class="btn-gold" id="play-combo-btn" style="display:none" onclick="playSelectedCombo()">✨ Сыграть комбо (кража карты)</button>
-      <span class="hand-hint">Листайте карты свайпом, нажмите на карту действия или на колоду, чтобы взять карту</span>
+      <span class="hand-hint">Листайте карты свайпом, нажмите на карту действия или на колоду</span>
     </div>
     <div class="hand-container" id="hand-container"></div>
   </div>
 </section>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПРАВИЛА -->
+<!-- МОДАЛКИ -->
 <div id="rules-modal" class="modal-backdrop">
   <div class="modal-box" style="text-align:left">
-    <h2 style="text-align:center">📜 Правила «Взрывных Дракончиков»</h2>
-    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:12px">
-      В свой ход вы можете сыграть сколько угодно карт действий с руки, а в конце хода обязаны <strong>взять верхнюю карту из колоды</strong>. Если вытянули <strong>Огненного Дракончика</strong> и у вас нет <strong>Огнеупорного щита</strong> — вы взрываетесь!
+    <h2 style="text-align:center">📜 Правила игры</h2>
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:10px">
+      В свой ход можно сыграть карты действий и в конце обязаны взять карту из колоды. Огненный Дракончик без Огнеупорного щита выводит игрока из игры.
     </p>
-    <ul style="font-size:0.86rem; line-height:1.5; padding-left:18px; color:#e2e8f0">
-      <li><strong>🔥 Огненный Дракончик:</strong> Взрывает игрока при вытягивании.</li>
-      <li><strong>🛡️ Огнеупорный щит:</strong> Спасает от взрыва и позволяет тайно вернуть Дракончика в любое место колоды.</li>
-      <li><strong>⚔️ Рёв дракона (Атака):</strong> Завершает ваш ход без взятия карты и заставляет следующего игрока сделать 2 хода подряд.</li>
-      <li><strong>🪽 Улететь:</strong> Немедленно завершает ваш ход без взятия карты из колоды.</li>
+    <ul style="font-size:0.84rem; line-height:1.5; padding-left:18px; color:#e2e8f0">
+      <li><strong>🔥 Огненный Дракончик:</strong> Взрывает при взятии без щита.</li>
+      <li><strong>🛡️ Огнеупорный щит:</strong> Спасает и позволяет вернуть Дракончика в колоду.</li>
+      <li><strong>⚔️ Рёв дракона:</strong> Завершает ход без взятия карты, следующий игрок делает 2 хода.</li>
+      <li><strong>🪽 Улететь:</strong> Завершает ход без взятия карты.</li>
       <li><strong>🔮 Око провидца:</strong> Показывает 3 верхние карты колоды.</li>
       <li><strong>🌪️ Вихрь хвостов:</strong> Перемешивает колоду.</li>
-      <li><strong>💎 Дань дракону:</strong> Выбранный соперник отдаёт вам 1 карту на свой выбор.</li>
-      <li><strong>🚫 Магический барьер (Неть!):</strong> Отменяет любое действие соперника (кроме Огненного Дракончика и Щита).</li>
-      <li><strong>🐉 Коллекционные дракончики (2 одинаковых):</strong> Выберите 2 одинаковые карты на руке, чтобы украсть случайную карту у соперника.</li>
+      <li><strong>💎 Дань дракону:</strong> Выбранный соперник отдаёт вам 1 карту.</li>
+      <li><strong>🐉 Пара дракончиков (2 одинаковых):</strong> Украдите случайную карту у соперника.</li>
     </ul>
-    <button class="btn-primary" style="width:100%; margin-top:16px" onclick="closeModal('rules-modal')">Понятно!</button>
+    <button class="btn-primary" style="width:100%; margin-top:14px" onclick="closeModal('rules-modal')">Понятно!</button>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ОКО ПРОВИДЦА -->
 <div id="future-modal" class="modal-backdrop">
   <div class="modal-box">
     <h2>🔮 Око провидца</h2>
-    <p style="font-size:0.88rem; color:var(--text-muted)">Три верхние карты колоды (слева — самая верхняя):</p>
+    <p style="font-size:0.86rem; color:var(--text-muted)">Три верхние карты колоды (слева — верхняя):</p>
     <div class="future-cards-row" id="future-cards-row"></div>
-    <button class="btn-gold" onclick="closeModal('future-modal')">Закрыть видение</button>
+    <button class="btn-gold" onclick="closeModal('future-modal')">Закрыть</button>
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ВОЗВРАТ ДРАКОНЧИКА ПОСЛЕ ЩИТА -->
 <div id="defuse-modal" class="modal-backdrop">
   <div class="modal-box">
     <h2>🛡️ Огнеупорный щит сработал!</h2>
-    <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:14px">
-      Вы укротили Огненного Дракончика. Выберите, куда тайно спрятать его обратно в колоду:
+    <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:12px">
+      Выберите позицию, куда спрятать Огненного Дракончика:
     </p>
     <div class="target-btn-list">
-      <button class="btn-primary" onclick="insertExplodingDragon(0)">🔝 На самый верх колоды (следующему игроку!)</button>
+      <button class="btn-primary" onclick="insertExplodingDragon(0)">🔝 На самый верх колоды</button>
       <button class="btn-gold" onclick="insertExplodingDragon(1)">2️⃣ Второй картой сверху</button>
       <button class="btn-ghost" onclick="insertExplodingDragon(Math.floor(getCurrentDeckLength() / 2))">🎯 В середину колоды</button>
       <button class="btn-ghost" onclick="insertExplodingDragon(getCurrentDeckLength())">⬇️ На самый низ колоды</button>
@@ -1196,7 +875,6 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ВЫБОР ЦЕЛИ -->
 <div id="target-modal" class="modal-backdrop">
   <div class="modal-box">
     <h2 id="target-modal-title">Выберите соперника</h2>
@@ -1204,23 +882,20 @@
   </div>
 </div>
 
-<!-- МОДАЛЬНОЕ ОКНО: ПОБЕДА / ПОРАЖЕНИЕ -->
 <div id="gameover-modal" class="modal-backdrop">
   <div class="modal-box">
     <h2 id="gameover-title">🏆 Победа!</h2>
     <p id="gameover-desc" style="margin:12px 0; color:var(--text-muted)"></p>
-    <button class="btn-primary" style="width:100%" onclick="closeModal('gameover-modal'); returnToMenu();">Вернуться в лобби</button>
+    <button class="btn-primary" style="width:100%" onclick="closeModal('gameover-modal'); returnToMenu();">В лобби</button>
   </div>
 </div>
 
-<!-- ===================================================================== -->
-<!-- МОДУЛЬ ПОДКЛЮЧЕНИЯ К FIREBASE REALTIME DATABASE                       -->
-<!-- ===================================================================== -->
+<!-- FIREBASE REALTIME DATABASE MODULE -->
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
   import {
-    getDatabase, ref, set, get, update, onValue, runTransaction, onDisconnect
+    getDatabase, ref, set, get, update, onValue, onDisconnect
   } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
   const firebaseConfig = {
@@ -1246,8 +921,7 @@
 
   async function createRoom(roomCode, playerName) {
     const uid = await ensureAuth();
-    const roomRef = ref(db, `rooms/${roomCode}`);
-    await set(roomRef, {
+    await set(ref(db, `rooms/${roomCode}`), {
       meta: {
         hostUid: uid,
         status: "waiting",
@@ -1256,7 +930,6 @@
         phase: "normal",
         pendingDrawBy: null,
         defuseTargetUid: null,
-        nopeEndsAt: 0,
         deckCount: 0,
         discardTop: null,
         lastLog: `${playerName} создал(а) комнату ${roomCode}`
@@ -1292,17 +965,13 @@
   }
 
   function subscribeRoom(roomCode, uid, callback) {
-    let state = { meta: null, players: {}, myHand: [], secretDeckCards: null };
+    let state = { meta: null, players: {}, myHand: [] };
     const notify = () => {
       if (state.meta) callback({ ...state, uid, isHost: state.meta.hostUid === uid });
     };
     onValue(ref(db, `rooms/${roomCode}/meta`), (s) => { state.meta = s.val(); notify(); });
     onValue(ref(db, `rooms/${roomCode}/players`), (s) => { state.players = s.val() || {}; notify(); });
     onValue(ref(db, `rooms/${roomCode}/hands/${uid}`), (s) => { state.myHand = s.val() || []; notify(); });
-    onValue(ref(db, `rooms/${roomCode}/secretDeck/cards`), (s) => {
-      if (s.exists()) state.secretDeckCards = s.val() || [];
-      notify();
-    });
   }
 
   async function updateRoomState(roomCode, updates) {
@@ -1314,287 +983,182 @@
     return snap.exists() ? snap.val() : null;
   }
 
-  async function playNopeTransaction(roomCode, playerName) {
-    await runTransaction(ref(db, `rooms/${roomCode}/meta`), (meta) => {
-      if (!meta || meta.phase !== "nope_window" || Date.now() > meta.nopeEndsAt) return;
-      meta.isCanceled = !meta.isCanceled;
-      meta.nopeEndsAt = Date.now() + 4000;
-      meta.lastLog = `${playerName} применил(а) Магический барьер (Неть!)`;
-      return meta;
-    });
-  }
-
   window.DragonNetBridge = {
-    isConfigured: true,
     createRoom,
     joinRoom,
     subscribeRoom,
     updateRoomState,
-    readPath,
-    playNopeTransaction
+    readPath
   };
 </script>
 
-<!-- ===================================================================== -->
-<!-- ОСНОВНАЯ ЛОГИКА ИГРЫ И ВИЗУАЛЬНЫЕ КАРТОЧКИ                             -->
-<!-- ===================================================================== -->
+<!-- PIXIJS v8 FX & PARTICLE STAGE -->
+<script type="module">
+  import { Application, Graphics, Ticker } from "https://cdn.jsdelivr.net/npm/pixi.js@8.23.0/dist/pixi.min.mjs";
+
+  const stageHost = document.getElementById("pixi-stage");
+  const pixiApp = new Application();
+  const particles = [];
+  const flashLayer = new Graphics();
+  let pixiReady = false;
+
+  (async () => {
+    try {
+      await pixiApp.init({
+        backgroundAlpha: 0,
+        resizeTo: window,
+        antialias: true,
+        resolution: Math.min(window.devicePixelRatio || 1, 2),
+        autoDensity: true
+      });
+      stageHost.appendChild(pixiApp.canvas);
+      flashLayer.rect(0, 0, window.innerWidth, window.innerHeight).fill({ color: 0xffffff, alpha: 1 });
+      flashLayer.alpha = 0;
+      pixiApp.stage.addChild(flashLayer);
+
+      window.addEventListener("resize", () => {
+        flashLayer.clear();
+        flashLayer.rect(0, 0, window.innerWidth, window.innerHeight).fill({ color: 0xffffff, alpha: 1 });
+      });
+
+      Ticker.shared.add((ticker) => {
+        const dt = ticker.deltaTime;
+        if (flashLayer.alpha > 0) {
+          flashLayer.alpha = Math.max(0, flashLayer.alpha - 0.045 * dt);
+        }
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 0.14 * dt;
+          p.life -= 0.025 * dt;
+          p.gfx.x = p.x;
+          p.gfx.y = p.y;
+          p.gfx.alpha = Math.max(0, p.life);
+          p.gfx.scale.set(Math.max(0.1, p.life));
+          if (p.life <= 0) {
+            pixiApp.stage.removeChild(p.gfx);
+            p.gfx.destroy();
+            particles.splice(i, 1);
+          }
+        }
+      });
+
+      pixiReady = true;
+    } catch (e) {
+      console.warn("PixiJS fallback active:", e);
+    }
+  })();
+
+  window.DragonPixiFX = {
+    burst(x, y, hexColor = 0xf5b942, count = 22) {
+      if (!pixiReady) return;
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 2.2 + Math.random() * 5.2;
+        const g = new Graphics().circle(0, 0, 4 + Math.random() * 4).fill({ color: hexColor });
+        g.x = x;
+        g.y = y;
+        pixiApp.stage.addChild(g);
+        particles.push({
+          gfx: g,
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 1.5,
+          life: 1
+        });
+      }
+    },
+    flash(hexColor = 0xff512f, strength = 0.28) {
+      if (!pixiReady) return;
+      flashLayer.tint = hexColor;
+      flashLayer.alpha = strength;
+    }
+  };
+</script>
+
+<!-- GAME CORE LOGIC -->
 <script>
 const CARD_DEFS = {
   exploding: {
-    type: "exploding",
     name: "Огненный Дракончик",
     theme: "theme-exploding",
-    desc: "БАБАХ! Вы выбываете, если не сыграете Огнеупорный щит.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="gExpCore" cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stop-color="#fff3a1"/>
-          <stop offset="50%" stop-color="#ff7b00"/>
-          <stop offset="100%" stop-color="#991b1b"/>
-        </radialGradient>
-        <linearGradient id="gExpFlame" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#fde047"/>
-          <stop offset="55%" stop-color="#ff4500"/>
-          <stop offset="100%" stop-color="#7f1d1d"/>
-        </linearGradient>
-      </defs>
-      <path d="M50 8 L63 29 L88 22 L74 45 L93 62 L67 68 L72 92 L50 76 L28 92 L33 68 L7 62 L26 45 L12 22 L37 29 Z" fill="url(#gExpFlame)" stroke="#fed7aa" stroke-width="2"/>
-      <circle cx="50" cy="54" r="26" fill="url(#gExpCore)" stroke="#fff7ed" stroke-width="2"/>
-      <path d="M32 32 L26 16 L40 26 Z M68 32 L74 16 L60 26 Z" fill="#fef08a"/>
-      <ellipse cx="41" cy="50" rx="5.5" ry="6.5" fill="#fff"/>
-      <ellipse cx="59" cy="50" rx="5.5" ry="6.5" fill="#fff"/>
-      <circle cx="41" cy="50" r="2.6" fill="#180404"/>
-      <circle cx="59" cy="50" r="2.6" fill="#180404"/>
-      <path d="M39 64 Q45 59 50 64 Q55 59 61 64" fill="none" stroke="#450a0a" stroke-width="3" stroke-linecap="round"/>
-    </svg>`
+    desc: "БАБАХ! Вы выбываете без Огнеупорного щита.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="30" fill="#ff6a00"/><path d="M50 10 L62 32 L85 24 L72 46 L90 62 L65 67 L70 90 L50 74 L30 90 L35 67 L10 62 L28 46 L15 24 L38 32 Z" fill="#ff3d00"/><circle cx="40" cy="49" r="5" fill="#fff"/><circle cx="60" cy="49" r="5" fill="#fff"/><circle cx="40" cy="49" r="2.5" fill="#180404"/><circle cx="60" cy="49" r="2.5" fill="#180404"/></svg>`
   },
   defuse: {
-    type: "defuse",
     name: "Огнеупорный щит",
     theme: "theme-defuse",
-    desc: "Спасает от взрыва! Спрячьте Дракончика обратно в колоду.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="gDefShield" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#6ee7b7"/>
-          <stop offset="50%" stop-color="#059669"/>
-          <stop offset="100%" stop-color="#064e3b"/>
-        </linearGradient>
-        <linearGradient id="gDefInner" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#047857"/>
-          <stop offset="100%" stop-color="#022c22"/>
-        </linearGradient>
-      </defs>
-      <path d="M50 9 L85 23 V53 C85 74 69 87 50 93 C31 87 15 74 15 53 V23 Z" fill="url(#gDefShield)" stroke="#d1fae5" stroke-width="3.5"/>
-      <path d="M50 19 L75 29 V52 C75 68 64 78 50 83 C36 78 25 68 25 52 V29 Z" fill="url(#gDefInner)" stroke="#34d399" stroke-width="1.5"/>
-      <path d="M36 52 L46 62 L66 40" fill="none" stroke="#a7f3d0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="33" cy="24" r="3" fill="#ecfdf5" opacity="0.8"/>
-    </svg>`
+    desc: "Спасает от взрыва и прячет Дракончика в колоду.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M50 10 L84 24 V52 C84 73 68 86 50 92 C32 86 16 73 16 52 V24 Z" fill="#10b981" stroke="#a7f3d0" stroke-width="3.5"/><path d="M37 52 L46 61 L65 41" fill="none" stroke="#ecfdf5" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   },
   attack: {
-    type: "attack",
     name: "Рёв дракона",
     theme: "theme-attack",
-    desc: "Не берите карту! Следующий игрок делает 2 хода подряд.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="gAtkBlade" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#fff7ed"/>
-          <stop offset="60%" stop-color="#fdba74"/>
-          <stop offset="100%" stop-color="#ea580c"/>
-        </linearGradient>
-        <radialGradient id="gAtkCore" cx="40%" cy="35%" r="60%">
-          <stop offset="0%" stop-color="#fde047"/>
-          <stop offset="65%" stop-color="#ea580c"/>
-          <stop offset="100%" stop-color="#7c2d12"/>
-        </radialGradient>
-      </defs>
-      <path d="M20 75 L74 16 L84 26 L30 82 Z" fill="url(#gAtkBlade)" stroke="#ffedd5" stroke-width="2"/>
-      <path d="M80 75 L26 16 L16 26 L70 82 Z" fill="url(#gAtkBlade)" stroke="#ffedd5" stroke-width="2"/>
-      <circle cx="50" cy="50" r="18" fill="url(#gAtkCore)" stroke="#fff" stroke-width="3"/>
-      <path d="M43 50 L50 43 L57 50 L50 57 Z" fill="#fffbeb"/>
-    </svg>`
+    desc: "Без взятия карты! Следующий ходит 2 раза.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 72 L76 18 L84 26 L30 80 Z" fill="#fed7aa"/><path d="M78 72 L24 18 L16 26 L70 80 Z" fill="#fdba74"/><circle cx="50" cy="50" r="16" fill="#ea580c" stroke="#fff" stroke-width="3"/></svg>`
   },
   skip: {
-    type: "skip",
     name: "Улететь",
     theme: "theme-skip",
-    desc: "Немедленно завершите ваш ход, не беря карту из колоды.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="gSkipWing" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#e0f2fe"/>
-          <stop offset="55%" stop-color="#38bdf8"/>
-          <stop offset="100%" stop-color="#0369a1"/>
-        </linearGradient>
-      </defs>
-      <path d="M12 60 C22 24 56 17 88 26 C69 42 63 56 70 75 C52 63 34 65 12 60 Z" fill="url(#gSkipWing)" stroke="#f0f9ff" stroke-width="3"/>
-      <path d="M25 71 Q52 50 78 32" fill="none" stroke="#bae6fd" stroke-width="3.5" stroke-linecap="round"/>
-      <circle cx="76" cy="28" r="4" fill="#fff"/>
-    </svg>`
+    desc: "Завершает ваш ход без взятия карты.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M14 58 C24 24 55 19 86 28 C68 42 62 55 68 73 C52 62 34 64 14 58 Z" fill="#7dd3fc" stroke="#f0f9ff" stroke-width="3"/></svg>`
   },
   seethefuture: {
-    type: "seethefuture",
     name: "Око провидца",
     theme: "theme-seethefuture",
-    desc: "Подсмотрите 3 верхние карты колоды.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="gEyeIris" cx="45%" cy="40%" r="55%">
-          <stop offset="0%" stop-color="#e9d5ff"/>
-          <stop offset="50%" stop-color="#9333ea"/>
-          <stop offset="100%" stop-color="#3b0764"/>
-        </radialGradient>
-      </defs>
-      <path d="M9 50 Q50 12 91 50 Q50 88 9 50 Z" fill="#faf5ff" stroke="#d8b4fe" stroke-width="3.5"/>
-      <circle cx="50" cy="50" r="18" fill="url(#gEyeIris)" stroke="#581c87" stroke-width="2"/>
-      <circle cx="50" cy="50" r="7.5" fill="#1e1b4b"/>
-      <circle cx="43" cy="43" r="3.5" fill="#fff"/>
-      <circle cx="56" cy="55" r="1.8" fill="#f3e8ff"/>
-    </svg>`
+    desc: "Показывает 3 верхние карты колоды.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M10 50 Q50 14 90 50 Q50 86 10 50 Z" fill="#f3e8ff" stroke="#c084fc" stroke-width="3.5"/><circle cx="50" cy="50" r="16" fill="#7e22ce"/><circle cx="50" cy="50" r="7" fill="#1e1b4b"/><circle cx="44" cy="44" r="3" fill="#fff"/></svg>`
   },
   shuffle: {
     type: "shuffle",
     name: "Вихрь хвостов",
     theme: "theme-shuffle",
-    desc: "Тщательно перемешайте колоду.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="gShufArrow" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stop-color="#fde047"/>
-          <stop offset="100%" stop-color="#f59e0b"/>
-        </linearGradient>
-      </defs>
-      <path d="M20 34 C40 34 48 66 72 66 M72 66 L61 56 M72 66 L61 76" fill="none" stroke="url(#gShufArrow)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M20 66 C40 66 48 34 72 34 M72 34 L61 24 M72 34 L61 44" fill="none" stroke="#fef9c3" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-    </svg>`
+    desc: "Перемешивает колоду.",
+    svg: `<svg viewBox="0 0 100 100"><path d="M22 35 H68 L58 24 M78 65 H32 L42 76" fill="none" stroke="#fef08a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
   },
   favor: {
     type: "favor",
     name: "Дань дракону",
     theme: "theme-favor",
-    desc: "Заставьте любого соперника отдать вам 1 карту.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="gGemTop" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#ffe4e6"/>
-          <stop offset="60%" stop-color="#fb7185"/>
-          <stop offset="100%" stop-color="#be123c"/>
-        </linearGradient>
-        <linearGradient id="gGemBot" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stop-color="#f43f5e"/>
-          <stop offset="100%" stop-color="#881337"/>
-        </linearGradient>
-      </defs>
-      <polygon points="28,22 72,22 86,42 50,88 14,42" fill="url(#gGemBot)" stroke="#ffe4e6" stroke-width="3"/>
-      <polygon points="28,22 72,22 64,42 36,42" fill="url(#gGemTop)"/>
-      <polyline points="14,42 36,42 50,88 64,42 86,42" fill="none" stroke="#fecdd3" stroke-width="2"/>
-    </svg>`
-  },
-  nope: {
-    type: "nope",
-    name: "Магический барьер",
-    theme: "theme-nope",
-    desc: "НЕЕТЬ! Отменяет действие соперника в любой момент.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <linearGradient id="gNopeRing" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#fae8ff"/>
-          <stop offset="50%" stop-color="#e879f9"/>
-          <stop offset="100%" stop-color="#701a75"/>
-        </linearGradient>
-      </defs>
-      <circle cx="50" cy="50" r="34" fill="rgba(232, 121, 249, 0.14)" stroke="url(#gNopeRing)" stroke-width="8"/>
-      <line x1="27" y1="27" x2="73" y2="73" stroke="#fdf4ff" stroke-width="8" stroke-linecap="round"/>
-    </svg>`
+    desc: "Соперник отдаёт вам 1 случайную карту.",
+    svg: `<svg viewBox="0 0 100 100"><polygon points="50,14 82,42 50,86 18,42" fill="#fb7185" stroke="#ffe4e6" stroke-width="3"/></svg>`
   },
   dragon_ruby: {
     type: "dragon_ruby",
     name: "Рубиновый дракон",
     theme: "theme-dragon-ruby",
     isCombo: true,
-    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="gDRuby" cx="42%" cy="38%" r="60%">
-          <stop offset="0%" stop-color="#fca5a5"/>
-          <stop offset="45%" stop-color="#ef4444"/>
-          <stop offset="100%" stop-color="#7f1d1d"/>
-        </radialGradient>
-      </defs>
-      <path d="M32 34 L22 13 L44 25 Z M68 34 L78 13 L56 25 Z" fill="#fecaca" stroke="#991b1b" stroke-width="2"/>
-      <circle cx="50" cy="54" r="30" fill="url(#gDRuby)" stroke="#fee2e2" stroke-width="2.5"/>
-      <circle cx="39" cy="49" r="4.5" fill="#fef08a"/><circle cx="61" cy="49" r="4.5" fill="#fef08a"/>
-      <circle cx="39" cy="49" r="2" fill="#450a0a"/><circle cx="61" cy="49" r="2" fill="#450a0a"/>
-      <path d="M39 66 Q50 75 61 66" fill="none" stroke="#fef2f2" stroke-width="3.2" stroke-linecap="round"/>
-    </svg>`
+    desc: "2 одинаковых — кража карты у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#dc2626"/><circle cx="40" cy="48" r="4.5" fill="#fef08a"/><circle cx="60" cy="48" r="4.5" fill="#fef08a"/></svg>`
   },
   dragon_emerald: {
     type: "dragon_emerald",
     name: "Изумрудный дракон",
     theme: "theme-dragon-emerald",
     isCombo: true,
-    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="gDEme" cx="42%" cy="38%" r="60%">
-          <stop offset="0%" stop-color="#86efac"/>
-          <stop offset="45%" stop-color="#22c55e"/>
-          <stop offset="100%" stop-color="#14532d"/>
-        </radialGradient>
-      </defs>
-      <path d="M30 35 L18 16 L43 26 Z M70 35 L82 16 L57 26 Z" fill="#bbf7d0" stroke="#166534" stroke-width="2"/>
-      <circle cx="50" cy="54" r="30" fill="url(#gDEme)" stroke="#dcfce7" stroke-width="2.5"/>
-      <circle cx="39" cy="49" r="4.5" fill="#fff"/><circle cx="61" cy="49" r="4.5" fill="#fff"/>
-      <circle cx="39" cy="49" r="2" fill="#052e16"/><circle cx="61" cy="49" r="2" fill="#052e16"/>
-      <path d="M40 67 Q50 63 60 67" fill="none" stroke="#ecfdf5" stroke-width="3.2" stroke-linecap="round"/>
-    </svg>`
+    desc: "2 одинаковых — кража карты у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#16a34a"/><circle cx="40" cy="48" r="4.5" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#fff"/></svg>`
   },
   dragon_sapphire: {
     type: "dragon_sapphire",
     name: "Сапфировый дракон",
     theme: "theme-dragon-sapphire",
     isCombo: true,
-    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="gDSap" cx="42%" cy="38%" r="60%">
-          <stop offset="0%" stop-color="#93c5fd"/>
-          <stop offset="45%" stop-color="#3b82f6"/>
-          <stop offset="100%" stop-color="#1e3a8a"/>
-        </radialGradient>
-      </defs>
-      <polygon points="50,11 58,28 42,28" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
-      <circle cx="50" cy="54" r="30" fill="url(#gDSap)" stroke="#eff6ff" stroke-width="2.5"/>
-      <circle cx="39" cy="49" r="4.5" fill="#fde047"/><circle cx="61" cy="49" r="4.5" fill="#fde047"/>
-      <circle cx="39" cy="49" r="2" fill="#172554"/><circle cx="61" cy="49" r="2" fill="#172554"/>
-      <path d="M39 66 Q50 73 61 66" fill="none" stroke="#dbeafe" stroke-width="3.2" stroke-linecap="round"/>
-    </svg>`
+    desc: "2 одинаковых — кража карты у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#2563eb"/><circle cx="40" cy="48" r="4.5" fill="#fde047"/><circle cx="60" cy="48" r="4.5" fill="#fde047"/></svg>`
   },
   dragon_amber: {
     type: "dragon_amber",
     name: "Янтарный дракон",
     theme: "theme-dragon-amber",
     isCombo: true,
-    desc: "Соберите 2 одинаковых, чтобы украсть карту у соперника.",
-    svg: `<svg viewBox="0 0 100 100">
-      <defs>
-        <radialGradient id="gDAmb" cx="42%" cy="38%" r="60%">
-          <stop offset="0%" stop-color="#fef08a"/>
-          <stop offset="45%" stop-color="#f59e0b"/>
-          <stop offset="100%" stop-color="#78350f"/>
-        </radialGradient>
-      </defs>
-      <path d="M32 34 L25 16 L42 26 Z M68 34 L75 16 L58 26 Z" fill="#fde68a" stroke="#92400e" stroke-width="2"/>
-      <circle cx="50" cy="54" r="30" fill="url(#gDAmb)" stroke="#fffbeb" stroke-width="2.5"/>
-      <circle cx="39" cy="49" r="4.5" fill="#fff"/><circle cx="61" cy="49" r="4.5" fill="#fff"/>
-      <circle cx="39" cy="49" r="2" fill="#451a03"/><circle cx="61" cy="49" r="2" fill="#451a03"/>
-      <polygon points="45,60 55,60 50,69" fill="#fef3c7"/>
-    </svg>`
+    desc: "2 одинаковых — кража карты у соперника.",
+    svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="30" fill="#d97706"/><circle cx="40" cy="48" r="4.5" fill="#fff"/><circle cx="60" cy="48" r="4.5" fill="#fff"/></svg>`
   }
 };
 
-// --- ЗВУКОВЫЕ ЭФФЕКТЫ (Web Audio API) ---
 let soundEnabled = true;
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
 
@@ -1618,7 +1182,19 @@ function toggleSound() {
   document.getElementById("sound-btn").textContent = soundEnabled ? "🔊 Звук" : "🔇 Без звука";
 }
 
-// --- СОСТОЯНИЕ ИГРЫ ---
+function triggerPixiEffect(hexColor, clientX = null, clientY = null) {
+  const cx = clientX || window.innerWidth / 2;
+  const cy = clientY || window.innerHeight / 2;
+  if (window.DragonPixiFX) {
+    window.DragonPixiFX.flash(hexColor, 0.25);
+    window.DragonPixiFX.burst(cx, cy, hexColor, 22);
+  }
+  document.body.classList.remove("screen-shake");
+  void document.body.offsetWidth;
+  document.body.classList.add("screen-shake");
+  setTimeout(() => document.body.classList.remove("screen-shake"), 350);
+}
+
 let gameState = {
   mode: "local",
   roomCode: null,
@@ -1640,37 +1216,17 @@ let gameState = {
 let onlineMeta = null;
 let onlinePlayersMap = {};
 let onlineMyHand = [];
-let onlineSecretDeck = [];
 
 function getCurrentDeckLength() {
-  if (gameState.mode === "online") {
-    return onlineMeta ? (onlineMeta.deckCount || 0) : 0;
-  }
-  return gameState.deck.length;
-}
-
-function flashScreen(color) {
-  const el = document.getElementById("fx-flash");
-  el.style.background = `radial-gradient(circle at 50% 50%, ${color}, transparent 75%)`;
-  el.style.opacity = "0.52";
-  document.body.classList.remove("screen-shake");
-  void document.body.offsetWidth;
-  document.body.classList.add("screen-shake");
-  setTimeout(() => {
-    el.style.opacity = "0";
-    document.body.classList.remove("screen-shake");
-  }, 360);
+  return gameState.mode === "online" ? (onlineMeta ? (onlineMeta.deckCount || 0) : 0) : gameState.deck.length;
 }
 
 function addLog(msg) {
-  if (!msg) return;
-  if (gameState.logs[0] === msg) return;
+  if (!msg || gameState.logs[0] === msg) return;
   gameState.logs.unshift(msg);
   if (gameState.logs.length > 30) gameState.logs.pop();
   const box = document.getElementById("log-box");
-  if (box) {
-    box.innerHTML = gameState.logs.map(l => `<div class="log-entry">• ${l}</div>`).join("");
-  }
+  if (box) box.innerHTML = gameState.logs.map(l => `<div class="log-entry">• ${l}</div>`).join("");
 }
 
 function switchModeTab(tab) {
@@ -1696,7 +1252,6 @@ function returnToMenu() {
   showScreen("lobby-screen");
 }
 
-// --- СОЗДАНИЕ КОЛОДЫ ---
 function shuffleArray(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
@@ -1706,41 +1261,36 @@ function shuffleArray(arr) {
 }
 
 function buildDeckAndDeal(players) {
-  const actionPool = [
+  const pool = [
     "attack", "attack", "attack",
     "skip", "skip", "skip", "skip",
     "seethefuture", "seethefuture", "seethefuture", "seethefuture",
     "shuffle", "shuffle", "shuffle",
     "favor", "favor", "favor",
-    "nope", "nope", "nope",
     "dragon_ruby", "dragon_ruby", "dragon_ruby", "dragon_ruby",
     "dragon_emerald", "dragon_emerald", "dragon_emerald", "dragon_emerald",
     "dragon_sapphire", "dragon_sapphire", "dragon_sapphire", "dragon_sapphire",
     "dragon_amber", "dragon_amber", "dragon_amber", "dragon_amber"
   ];
-  shuffleArray(actionPool);
+  shuffleArray(pool);
 
   players.forEach(p => {
     p.hand = ["defuse"];
-    for (let i = 0; i < 4; i++) {
-      p.hand.push(actionPool.pop());
-    }
+    for (let i = 0; i < 4; i++) p.hand.push(pool.pop());
     p.alive = true;
   });
 
   const extraDefuses = Math.max(1, 5 - players.length);
-  for (let i = 0; i < extraDefuses; i++) actionPool.push("defuse");
-  for (let i = 0; i < players.length - 1; i++) actionPool.push("exploding");
+  for (let i = 0; i < extraDefuses; i++) pool.push("defuse");
+  for (let i = 0; i < players.length - 1; i++) pool.push("exploding");
 
-  return shuffleArray(actionPool);
+  return shuffleArray(pool);
 }
 
-// --- ЛОКАЛЬНЫЙ ЗАПУСК (С БОТАМИ) ---
 function startLocalGame() {
   const myName = document.getElementById("local-player-name").value.trim() || "Игрок";
   const botCount = parseInt(document.getElementById("bot-count").value, 10);
   const botNames = ["Игнис (Бот)", "Азура (Бот)", "Пиро (Бот)"];
-
   const players = [{ id: "human", name: myName, isBot: false, hand: [], alive: true }];
   for (let i = 0; i < botCount; i++) {
     players.push({ id: `bot_${i}`, name: botNames[i], isBot: true, hand: [], alive: true });
@@ -1769,7 +1319,6 @@ function startLocalGame() {
   renderTable();
 }
 
-// --- ОНЛАЙН-ЛОББИ (FIREBASE) ---
 async function handleCreateRoom() {
   const name = document.getElementById("online-player-name").value.trim() || "Хост";
   const code = Math.random().toString(36).substring(2, 6).toUpperCase();
@@ -1784,7 +1333,6 @@ async function handleCreateRoom() {
     document.getElementById("display-room-code").textContent = code;
     document.getElementById("start-online-btn").style.display = "block";
     document.getElementById("wait-host-msg").style.display = "none";
-
     window.DragonNetBridge.subscribeRoom(code, uid, onOnlineRoomUpdate);
   } catch (err) {
     alert(err.message);
@@ -1806,7 +1354,6 @@ async function handleJoinRoom() {
     document.getElementById("display-room-code").textContent = code;
     document.getElementById("start-online-btn").style.display = "none";
     document.getElementById("wait-host-msg").style.display = "block";
-
     window.DragonNetBridge.subscribeRoom(code, uid, onOnlineRoomUpdate);
   } catch (err) {
     alert(err.message);
@@ -1814,26 +1361,22 @@ async function handleJoinRoom() {
 }
 
 function copyRoomCode() {
-  const code = document.getElementById("display-room-code").textContent;
-  navigator.clipboard.writeText(code);
+  navigator.clipboard.writeText(document.getElementById("display-room-code").textContent);
   playTone(620, "triangle", 0.1);
 }
 
 function getNextAlivePlayerOnline(entries, currentUid) {
-  const aliveEntries = entries.filter(([, p]) => p.alive !== false);
-  if (aliveEntries.length === 0) return null;
-  const idx = aliveEntries.findIndex(([uid]) => uid === currentUid);
-  const nextIdx = idx >= 0 ? (idx + 1) % aliveEntries.length : 0;
-  return { uid: aliveEntries[nextIdx][0], player: aliveEntries[nextIdx][1] };
+  const alive = entries.filter(([, p]) => p.alive !== false);
+  if (alive.length === 0) return null;
+  const idx = alive.findIndex(([uid]) => uid === currentUid);
+  const nextIdx = idx >= 0 ? (idx + 1) % alive.length : 0;
+  return { uid: alive[nextIdx][0], player: alive[nextIdx][1] };
 }
 
 async function onOnlineRoomUpdate(data) {
   onlineMeta = data.meta || null;
   onlinePlayersMap = data.players || {};
   onlineMyHand = Array.isArray(data.myHand) ? data.myHand : [];
-  if (Array.isArray(data.secretDeckCards)) {
-    onlineSecretDeck = data.secretDeckCards;
-  }
 
   const listEl = document.getElementById("online-players-list");
   const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
@@ -1883,10 +1426,9 @@ async function onOnlineRoomUpdate(data) {
     renderTable(onlineMeta.deckCount || 0);
   } else if (onlineMeta.status === "finished") {
     gameState.active = false;
-    const winnerName = onlineMeta.winnerName || "Победитель";
     const isMeWinner = onlineMeta.winnerUid === data.uid;
     document.getElementById("gameover-title").textContent = isMeWinner ? "🏆 Вы победили!" : "💥 Игра окончена";
-    document.getElementById("gameover-desc").textContent = `Победитель партии: ${winnerName}!`;
+    document.getElementById("gameover-desc").textContent = `Победитель партии: ${onlineMeta.winnerName || "Победитель"}!`;
     openModal("gameover-modal");
   }
 }
@@ -1894,9 +1436,7 @@ async function onOnlineRoomUpdate(data) {
 async function startOnlineMatch() {
   if (!gameState.isHost || !gameState.roomCode) return;
   const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
-  if (entries.length < 2) {
-    return alert("Для онлайн-партии нужно минимум 2 игрока в комнате.");
-  }
+  if (entries.length < 2) return alert("Нужно минимум 2 игрока в комнате.");
 
   const players = entries.map(([uid, p]) => ({ id: uid, name: p.name, hand: [], alive: true }));
   const deck = buildDeckAndDeal(players);
@@ -1910,7 +1450,7 @@ async function startOnlineMatch() {
     "meta/defuseTargetUid": null,
     "meta/deckCount": deck.length,
     "meta/discardTop": null,
-    "meta/lastLog": `Хост запустил партию! Первым ходит ${players[0].name}.`,
+    "meta/lastLog": `Партия началась! Первым ходит ${players[0].name}.`,
     "secretDeck": { hostUid: gameState.myId, cards: deck }
   };
 
@@ -1927,11 +1467,8 @@ async function hostResolvePendingDraw(drawerUid, entries) {
   gameState.processingOnlineDraw = true;
   try {
     const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
-    if (!Array.isArray(freshDeck) || freshDeck.length === 0) {
-      await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-        "meta/pendingDrawBy": null,
-        "meta/lastLog": "В колоде закончились карты!"
-      });
+    if (!freshDeck.length) {
+      await window.DragonNetBridge.updateRoomState(gameState.roomCode, { "meta/pendingDrawBy": null });
       return;
     }
 
@@ -1955,17 +1492,13 @@ async function hostResolvePendingDraw(drawerUid, entries) {
         updates["meta/discardTop"] = "defuse";
         updates["meta/phase"] = "defuse_insert";
         updates["meta/defuseTargetUid"] = drawerUid;
-        updates["meta/lastLog"] = `🛡️ ${drawerName} вытянул Огненного Дракончика и активировал Огнеупорный щит!`;
+        updates["meta/lastLog"] = `🛡️ ${drawerName} спасся Огнеупорным щитом от Огненного Дракончика!`;
       } else {
         updates[`players/${drawerUid}/alive`] = false;
         updates["meta/discardTop"] = "exploding";
         updates["meta/phase"] = "normal";
-
-        const updatedEntries = entries.map(([uid, p]) =>
-          uid === drawerUid ? [uid, { ...p, alive: false }] : [uid, p]
-        );
+        const updatedEntries = entries.map(([uid, p]) => uid === drawerUid ? [uid, { ...p, alive: false }] : [uid, p]);
         const aliveList = updatedEntries.filter(([, p]) => p.alive !== false);
-
         if (aliveList.length <= 1) {
           const winEntry = aliveList[0];
           updates["meta/status"] = "finished";
@@ -1983,7 +1516,6 @@ async function hostResolvePendingDraw(drawerUid, entries) {
       drawerHand.push(drawn);
       updates[`hands/${drawerUid}`] = drawerHand;
       updates[`players/${drawerUid}/cardCount`] = drawerHand.length;
-
       const rem = (onlineMeta.turnsRemaining || 1) - 1;
       if (rem <= 0) {
         const nextInfo = getNextAlivePlayerOnline(entries, drawerUid);
@@ -1992,27 +1524,16 @@ async function hostResolvePendingDraw(drawerUid, entries) {
         updates["meta/lastLog"] = `${drawerName} взял(а) карту. Ходит ${nextInfo ? nextInfo.player.name : drawerName}.`;
       } else {
         updates["meta/turnsRemaining"] = rem;
-        updates["meta/lastLog"] = `${drawerName} взял(а) карту (осталось взять карт: ${rem}).`;
+        updates["meta/lastLog"] = `${drawerName} взял(а) карту (осталось взять: ${rem}).`;
       }
     }
 
     await window.DragonNetBridge.updateRoomState(gameState.roomCode, updates);
-  } catch (err) {
-    console.error("Ошибка онлайн-добора карты:", err);
   } finally {
     gameState.processingOnlineDraw = false;
   }
 }
 
-function triggerNopeReaction() {
-  playTone(260, "sawtooth", 0.25);
-  if (gameState.mode === "online" && gameState.roomCode) {
-    const me = gameState.players.find(p => p.id === gameState.myId);
-    window.DragonNetBridge.playNopeTransaction(gameState.roomCode, me ? me.name : "Игрок");
-  }
-}
-
-// --- ОТРИСОВКА СТОЛА И РУКИ ---
 function createCardElement(type, index = -1, isSelected = false) {
   const def = CARD_DEFS[type] || CARD_DEFS.dragon_ruby;
   const div = document.createElement("div");
@@ -2026,30 +1547,23 @@ function createCardElement(type, index = -1, isSelected = false) {
     <div class="card-desc">${def.desc}</div>
   `;
   if (index >= 0) {
-    let touchStartX = 0;
-    let touchStartY = 0;
-    let touchMoved = false;
-
+    let sx = 0, sy = 0, moved = false;
     div.addEventListener("touchstart", (e) => {
       if (e.touches && e.touches[0]) {
-        touchStartX = e.touches[0].clientX;
-        touchStartY = e.touches[0].clientY;
-        touchMoved = false;
+        sx = e.touches[0].clientX;
+        sy = e.touches[0].clientY;
+        moved = false;
       }
     }, { passive: true });
-
     div.addEventListener("touchmove", (e) => {
       if (e.touches && e.touches[0]) {
-        const dx = Math.abs(e.touches[0].clientX - touchStartX);
-        const dy = Math.abs(e.touches[0].clientY - touchStartY);
-        if (dx > 8 || dy > 8) touchMoved = true;
+        if (Math.abs(e.touches[0].clientX - sx) > 8 || Math.abs(e.touches[0].clientY - sy) > 8) moved = true;
       }
     }, { passive: true });
-
     div.addEventListener("click", (e) => {
       e.preventDefault();
-      if (touchMoved) return;
-      onHandCardClick(index);
+      if (moved) return;
+      onHandCardClick(index, e.clientX, e.clientY);
     });
   }
   return div;
@@ -2065,14 +1579,12 @@ function renderTable(overrideDeckCount = null) {
     if (p.id === gameState.myId) return;
     const seat = document.createElement("div");
     seat.className = `opponent-seat ${idx === gameState.turnIndex ? "active-turn" : ""} ${!p.alive ? "eliminated" : ""}`;
-    const miniCards = Array.from({ length: Math.min(p.hand.length, 6) })
-      .map(() => `<span class="mini-card"></span>`).join("");
     seat.innerHTML = `
       <div class="seat-name">
         <span>${p.alive ? "🐉" : "💥"} ${p.name}</span>
         <span>${p.hand.length} карт</span>
       </div>
-      <div class="seat-cards"><div class="mini-card-icons">${miniCards}</div></div>
+      <div class="seat-cards">${p.alive ? "В игре" : "Выбыл"}</div>
     `;
     oppBar.appendChild(seat);
   });
@@ -2087,15 +1599,12 @@ function renderTable(overrideDeckCount = null) {
   const discardEl = document.getElementById("discard-pile");
   discardEl.innerHTML = "";
   if (gameState.discard.length > 0) {
-    const topDiscard = gameState.discard[gameState.discard.length - 1];
-    discardEl.appendChild(createCardElement(topDiscard));
+    discardEl.appendChild(createCardElement(gameState.discard[gameState.discard.length - 1]));
   } else {
-    discardEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.85rem">Сброс пуст</span>`;
+    discardEl.innerHTML = `<span style="color:var(--text-muted); font-size:0.84rem">Сброс пуст</span>`;
   }
 
-  document.getElementById("turn-banner").textContent = isMyTurn
-    ? "🔥 Ваш ход!"
-    : `⏳ Ходит: ${currentPlayer ? currentPlayer.name : "..."}`;
+  document.getElementById("turn-banner").textContent = isMyTurn ? "🔥 Ваш ход!" : `⏳ Ходит: ${currentPlayer ? currentPlayer.name : "..."}`;
   document.getElementById("turns-left-pill").textContent = `Осталось взять карт: ${gameState.turnsRemaining}`;
 
   const me = gameState.players.find(p => p.id === gameState.myId);
@@ -2103,8 +1612,7 @@ function renderTable(overrideDeckCount = null) {
   handEl.innerHTML = "";
   if (me && me.alive) {
     me.hand.forEach((cardType, idx) => {
-      const isSel = gameState.selectedIndices.includes(idx);
-      handEl.appendChild(createCardElement(cardType, idx, isSel));
+      handEl.appendChild(createCardElement(cardType, idx, gameState.selectedIndices.includes(idx)));
     });
   }
 
@@ -2118,24 +1626,20 @@ function renderTable(overrideDeckCount = null) {
   }
 }
 
-// --- ДЕЙСТВИЯ ИГРОКА ---
-function onHandCardClick(index) {
+function onHandCardClick(index, cx = null, cy = null) {
   const currentPlayer = gameState.players[gameState.turnIndex];
   if (!currentPlayer || currentPlayer.id !== gameState.myId) {
     addLog("Сейчас не ваш ход!");
     return;
   }
-  if (gameState.mode === "online" && gameState.phase !== "normal") {
-    addLog("Дождитесь завершения текущего действия.");
-    return;
-  }
+  if (gameState.mode === "online" && gameState.phase !== "normal") return;
 
   const cardType = currentPlayer.hand[index];
   const def = CARD_DEFS[cardType];
   if (!def) return;
 
-  if (cardType === "defuse" || cardType === "nope") {
-    addLog(`Карта «${def.name}» срабатывает автоматически при защите!`);
+  if (cardType === "defuse") {
+    addLog("«Огнеупорный щит» срабатывает автоматически при взрыве.");
     return;
   }
 
@@ -2144,25 +1648,20 @@ function onHandCardClick(index) {
     if (pos >= 0) {
       gameState.selectedIndices.splice(pos, 1);
     } else {
-      // Если выбрана карта другого типа дракончика, начинаем выбор заново с новой карты
-      if (gameState.selectedIndices.length > 0) {
-        const firstType = currentPlayer.hand[gameState.selectedIndices[0]];
-        if (firstType !== cardType) {
-          gameState.selectedIndices = [];
-        }
+      if (gameState.selectedIndices.length > 0 && currentPlayer.hand[gameState.selectedIndices[0]] !== cardType) {
+        gameState.selectedIndices = [];
       }
-      if (gameState.selectedIndices.length >= 2) {
-        gameState.selectedIndices.shift();
-      }
+      if (gameState.selectedIndices.length >= 2) gameState.selectedIndices.shift();
       gameState.selectedIndices.push(index);
     }
     playTone(520, "sine", 0.08);
+    triggerPixiEffect(0xf5b942, cx, cy);
     renderTable();
     return;
   }
 
   gameState.selectedIndices = [];
-  executeCardPlay(currentPlayer, index);
+  executeCardPlay(currentPlayer, index, cx, cy);
 }
 
 function playSelectedCombo() {
@@ -2171,10 +1670,11 @@ function playSelectedCombo() {
 
   const sorted = [...gameState.selectedIndices].sort((a, b) => b - a);
   const cardType = me.hand[sorted[0]];
-  const removedCards = sorted.map(i => me.hand.splice(i, 1)[0]);
-  gameState.discard.push(...removedCards);
+  const removed = sorted.map(i => me.hand.splice(i, 1)[0]);
+  gameState.discard.push(...removed);
   gameState.selectedIndices = [];
   playTone(660, "triangle", 0.18);
+  triggerPixiEffect(0xf5b942);
   const startLog = `${me.name} разыграл(а) пару «${CARD_DEFS[cardType].name}»!`;
   addLog(startLog);
 
@@ -2182,16 +1682,14 @@ function playSelectedCombo() {
     if (gameState.mode === "online" && gameState.roomCode) {
       const freshMyHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${me.id}`)) || [...me.hand];
       const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
-
       if (realTargetHand.length > 0) {
-        const safeIdx = Math.floor(Math.random() * realTargetHand.length);
-        const realStolen = realTargetHand.splice(safeIdx, 1)[0];
-        freshMyHand.push(realStolen);
+        const idx = Math.floor(Math.random() * realTargetHand.length);
+        const stolen = realTargetHand.splice(idx, 1)[0];
+        freshMyHand.push(stolen);
         me.hand = [...freshMyHand];
         target.hand = new Array(realTargetHand.length).fill("back");
-        const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[realStolen].name}» у ${target.name}!`;
+        const logMsg = `${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`;
         addLog(logMsg);
-
         await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
           [`hands/${me.id}`]: freshMyHand,
           [`players/${me.id}/cardCount`]: freshMyHand.length,
@@ -2200,27 +1698,16 @@ function playSelectedCombo() {
           "meta/discardTop": cardType,
           "meta/lastLog": logMsg
         });
-      } else {
-        const emptyMsg = `${startLog} У ${target.name} не осталось карт.`;
-        addLog(emptyMsg);
-        await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-          [`hands/${me.id}`]: freshMyHand,
-          [`players/${me.id}/cardCount`]: freshMyHand.length,
-          "meta/discardTop": cardType,
-          "meta/lastLog": emptyMsg
-        });
       }
       renderTable();
       return;
     }
 
     if (target.hand.length > 0) {
-      const randIdx = Math.floor(Math.random() * target.hand.length);
-      const stolen = target.hand.splice(randIdx, 1)[0];
+      const idx = Math.floor(Math.random() * target.hand.length);
+      const stolen = target.hand.splice(idx, 1)[0];
       me.hand.push(stolen);
       addLog(`${me.name} украл(а) карту «${CARD_DEFS[stolen].name}» у ${target.name}!`);
-    } else {
-      addLog(`У ${target.name} не осталось карт для кражи.`);
     }
     renderTable();
   });
@@ -2243,10 +1730,11 @@ async function syncOnlineCardPlay(player, cardType, nextTurnUid, nextTurnsRemain
   await window.DragonNetBridge.updateRoomState(gameState.roomCode, updates);
 }
 
-async function executeCardPlay(player, handIndex) {
+async function executeCardPlay(player, handIndex, cx = null, cy = null) {
   const cardType = player.hand.splice(handIndex, 1)[0];
   gameState.discard.push(cardType);
   playTone(580, "triangle", 0.15);
+  triggerPixiEffect(0x38bdf8, cx, cy);
 
   if (gameState.mode === "online") {
     const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
@@ -2255,106 +1743,52 @@ async function executeCardPlay(player, handIndex) {
     if (cardType === "skip") {
       const rem = (onlineMeta.turnsRemaining || 1) - 1;
       if (rem <= 0) {
-        const logText = `${player.name} использует «Улететь». Ходит ${nextInfo ? nextInfo.player.name : player.name}.`;
-        await syncOnlineCardPlay(player, cardType, nextInfo ? nextInfo.uid : player.id, 1, logText);
+        await syncOnlineCardPlay(player, cardType, nextInfo ? nextInfo.uid : player.id, 1, `${player.name} использует «Улететь». Ходит ${nextInfo ? nextInfo.player.name : player.name}.`);
       } else {
-        const logText = `${player.name} использует «Улететь» (осталось взять карт: ${rem}).`;
-        await syncOnlineCardPlay(player, cardType, player.id, rem, logText);
+        await syncOnlineCardPlay(player, cardType, player.id, rem, `${player.name} использует «Улететь» (осталось взять: ${rem}).`);
       }
       return;
     }
-
     if (cardType === "attack") {
       const nextTurns = (onlineMeta.turnsRemaining || 1) > 1 ? (onlineMeta.turnsRemaining || 1) + 2 : 2;
-      const targetUid = nextInfo ? nextInfo.uid : player.id;
-      const logText = `${player.name} издаёт «Рёв дракона»! ${nextInfo ? nextInfo.player.name : "Следующий"} ходит ${nextTurns} раз(а).`;
-      await syncOnlineCardPlay(player, cardType, targetUid, nextTurns, logText);
+      await syncOnlineCardPlay(player, cardType, nextInfo ? nextInfo.uid : player.id, nextTurns, `${player.name} издаёт «Рёв дракона»! ${nextInfo ? nextInfo.player.name : "Следующий"} ходит ${nextTurns} раз(а).`);
       return;
     }
-
     if (cardType === "shuffle") {
       const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
       shuffleArray(freshDeck);
-      const logText = `${player.name} запускает «Вихрь хвостов» — колода перемешана!`;
-      await syncOnlineCardPlay(player, cardType, null, null, logText, freshDeck);
+      await syncOnlineCardPlay(player, cardType, null, null, `${player.name} перемешал(а) колоду «Вихрем хвостов»!`, freshDeck);
       return;
     }
-
     if (cardType === "seethefuture") {
       const freshDeck = (await window.DragonNetBridge.readPath(gameState.roomCode, "secretDeck/cards")) || [];
-      const top3 = freshDeck.slice(0, 3);
       const row = document.getElementById("future-cards-row");
       row.innerHTML = "";
-      top3.forEach(t => row.appendChild(createCardElement(t)));
+      freshDeck.slice(0, 3).forEach(t => row.appendChild(createCardElement(t)));
       openModal("future-modal");
-      const logText = `${player.name} заглядывает в «Око провидца».`;
-      await syncOnlineCardPlay(player, cardType, null, null, logText);
+      await syncOnlineCardPlay(player, cardType, null, null, `${player.name} смотрит в «Око провидца».`);
       return;
     }
-  }
-
-  if (cardType === "skip") {
-    addLog(`${player.name} использует «Улететь» и пропускает взятие карты.`);
-    endSingleTurn(false);
-  } else if (cardType === "attack") {
-    addLog(`${player.name} издаёт «Рёв дракона»! Следующий игрок ходит дважды.`);
-    const nextTurns = gameState.turnsRemaining > 1 ? gameState.turnsRemaining + 2 : 2;
-    advanceTurnIndex();
-    gameState.turnsRemaining = nextTurns;
-    renderTable();
-    scheduleBotIfNeeded();
-  } else if (cardType === "shuffle") {
-    shuffleArray(gameState.deck);
-    addLog(`${player.name} запускает «Вихрь хвостов» — колода перемешана!`);
-    renderTable();
-  } else if (cardType === "seethefuture") {
-    addLog(`${player.name} заглядывает в «Око провидца».`);
-    if (player.id === gameState.myId) {
-      const top3 = gameState.deck.slice(0, 3);
-      const row = document.getElementById("future-cards-row");
-      row.innerHTML = "";
-      top3.forEach(t => row.appendChild(createCardElement(t)));
-      openModal("future-modal");
-    }
-    renderTable();
-  } else if (cardType === "favor") {
-    const favorLog = `${player.name} требует «Дань дракону»!`;
-    addLog(favorLog);
-
-    if (gameState.mode === "online" && gameState.roomCode) {
-      await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-        [`hands/${player.id}`]: player.hand,
-        [`players/${player.id}/cardCount`]: player.hand.length,
-        "meta/discardTop": cardType,
-        "meta/lastLog": favorLog
-      });
-
+    if (cardType === "favor") {
+      await syncOnlineCardPlay(player, cardType, null, null, `${player.name} требует «Дань дракону»!`);
       if (player.id === gameState.myId) {
         promptTargetSelection("С кого потребовать карту?", async (target) => {
           const freshMyHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${player.id}`)) || [...player.hand];
           const realTargetHand = (await window.DragonNetBridge.readPath(gameState.roomCode, `hands/${target.id}`)) || [];
-
           if (realTargetHand.length > 0) {
             const idx = Math.floor(Math.random() * realTargetHand.length);
             const gifted = realTargetHand.splice(idx, 1)[0];
             freshMyHand.push(gifted);
             player.hand = [...freshMyHand];
             target.hand = new Array(realTargetHand.length).fill("back");
-            const resultLog = `${target.name} отдал(а) карту «${CARD_DEFS[gifted].name}» игроку ${player.name}.`;
-            addLog(resultLog);
-
+            const logMsg = `${target.name} отдал(а) карту «${CARD_DEFS[gifted].name}» игроку ${player.name}.`;
+            addLog(logMsg);
             await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
               [`hands/${player.id}`]: freshMyHand,
               [`players/${player.id}/cardCount`]: freshMyHand.length,
               [`hands/${target.id}`]: realTargetHand,
               [`players/${target.id}/cardCount`]: realTargetHand.length,
-              "meta/lastLog": resultLog
-            });
-          } else {
-            const emptyLog = `У ${target.name} нет карт для «Дани дракону».`;
-            addLog(emptyLog);
-            await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-              "meta/lastLog": emptyLog
+              "meta/lastLog": logMsg
             });
           }
           renderTable();
@@ -2362,7 +1796,32 @@ async function executeCardPlay(player, handIndex) {
       }
       return;
     }
+  }
 
+  if (cardType === "skip") {
+    addLog(`${player.name} использует «Улететь».`);
+    endSingleTurn(false);
+  } else if (cardType === "attack") {
+    addLog(`${player.name} издаёт «Рёв дракона»! Следующий ходит дважды.`);
+    const nextTurns = gameState.turnsRemaining > 1 ? gameState.turnsRemaining + 2 : 2;
+    advanceTurnIndex();
+    gameState.turnsRemaining = nextTurns;
+    renderTable();
+    scheduleBotIfNeeded();
+  } else if (cardType === "shuffle") {
+    shuffleArray(gameState.deck);
+    addLog(`${player.name} перемешал(а) колоду.`);
+    renderTable();
+  } else if (cardType === "seethefuture") {
+    if (player.id === gameState.myId) {
+      const row = document.getElementById("future-cards-row");
+      row.innerHTML = "";
+      gameState.deck.slice(0, 3).forEach(t => row.appendChild(createCardElement(t)));
+      openModal("future-modal");
+    }
+    renderTable();
+  } else if (cardType === "favor") {
+    addLog(`${player.name} требует «Дань дракону»!`);
     if (player.id === gameState.myId) {
       promptTargetSelection("С кого потребовать карту?", (target) => {
         if (target.hand.length > 0) {
@@ -2387,8 +1846,8 @@ async function executeCardPlay(player, handIndex) {
 }
 
 function promptTargetSelection(title, onSelect) {
-  const aliveTargets = gameState.players.filter(p => p.alive && p.id !== gameState.myId && p.hand.length > 0);
-  if (aliveTargets.length === 0) {
+  const targets = gameState.players.filter(p => p.alive && p.id !== gameState.myId && p.hand.length > 0);
+  if (!targets.length) {
     addLog("У соперников нет карт для кражи.");
     renderTable();
     return;
@@ -2396,7 +1855,7 @@ function promptTargetSelection(title, onSelect) {
   document.getElementById("target-modal-title").textContent = title;
   const list = document.getElementById("target-btn-list");
   list.innerHTML = "";
-  aliveTargets.forEach(t => {
+  targets.forEach(t => {
     const btn = document.createElement("button");
     btn.className = "btn-primary";
     btn.textContent = `🐉 ${t.name} (карт: ${t.hand.length})`;
@@ -2409,24 +1868,23 @@ function promptTargetSelection(title, onSelect) {
   openModal("target-modal");
 }
 
-async function handleDrawClick() {
+async function handleDrawClick(e) {
   const currentPlayer = gameState.players[gameState.turnIndex];
   if (!currentPlayer || currentPlayer.id !== gameState.myId || !gameState.active) return;
+  const rect = document.getElementById("deck-pile-el").getBoundingClientRect();
+  triggerPixiEffect(0xf5b942, rect.left + rect.width / 2, rect.top + rect.height / 2);
 
   if (gameState.mode === "online") {
     if (!onlineMeta || onlineMeta.phase !== "normal" || onlineMeta.pendingDrawBy) return;
     playTone(420, "sine", 0.12);
-    await window.DragonNetBridge.updateRoomState(gameState.roomCode, {
-      "meta/pendingDrawBy": gameState.myId
-    });
+    await window.DragonNetBridge.updateRoomState(gameState.roomCode, { "meta/pendingDrawBy": gameState.myId });
     return;
   }
-
   drawCardForPlayer(currentPlayer);
 }
 
 function drawCardForPlayer(player) {
-  if (gameState.deck.length === 0) return;
+  if (!gameState.deck.length) return;
   const drawn = gameState.deck.shift();
   playTone(420, "sine", 0.12);
 
@@ -2435,10 +1893,9 @@ function drawCardForPlayer(player) {
     if (defuseIdx >= 0) {
       player.hand.splice(defuseIdx, 1);
       gameState.discard.push("defuse");
-      flashScreen("#10b981");
       playTone(740, "triangle", 0.3);
-      addLog(`🛡️ ${player.name} вытянул Огненного Дракончика и спасся Огнеупорным щитом!`);
-
+      triggerPixiEffect(0x10b981);
+      addLog(`🛡️ ${player.name} спасся Огнеупорным щитом!`);
       if (player.id === gameState.myId) {
         renderTable();
         openModal("defuse-modal");
@@ -2452,17 +1909,16 @@ function drawCardForPlayer(player) {
     } else {
       player.alive = false;
       gameState.discard.push("exploding");
-      flashScreen("#ff2a00");
       playTone(130, "sawtooth", 0.5, 0.15);
-      addLog(`💥 БУМ! ${player.name} взорвался и выбыл из игры!`);
+      triggerPixiEffect(0xff2a00);
+      addLog(`💥 БУМ! ${player.name} взорвался и выбыл!`);
       checkVictoryOrContinue();
       return;
     }
-  } else {
-    player.hand.push(drawn);
-    addLog(`${player.name} взял(а) карту из колоды.`);
-    endSingleTurn(true);
   }
+  player.hand.push(drawn);
+  addLog(`${player.name} взял(а) карту из колоды.`);
+  endSingleTurn(true);
 }
 
 async function insertExplodingDragon(position) {
@@ -2479,16 +1935,15 @@ async function insertExplodingDragon(position) {
       const entries = Object.entries(onlinePlayersMap).sort((a, b) => (a[1].order || 0) - (b[1].order || 0));
       const currentRem = onlineMeta && typeof onlineMeta.turnsRemaining === "number" ? onlineMeta.turnsRemaining : 1;
       const rem = currentRem - 1;
-
       let nextTurnUid = gameState.myId;
       let nextTurnsRemaining = 1;
-      let logText = `Огненный Дракончик тайно возвращён в колоду (осталось взять карт: ${rem}).`;
+      let logText = `Дракончик спрятан в колоду (осталось взять: ${rem}).`;
 
       if (rem <= 0) {
         const nextInfo = getNextAlivePlayerOnline(entries, gameState.myId);
         nextTurnUid = nextInfo ? nextInfo.uid : gameState.myId;
         nextTurnsRemaining = 1;
-        logText = `Огненный Дракончик тайно возвращён в колоду. Ходит ${nextInfo ? nextInfo.player.name : "следующий игрок"}.`;
+        logText = `Дракончик спрятан в колоду. Ходит ${nextInfo ? nextInfo.player.name : "следующий игрок"}.`;
       } else {
         nextTurnsRemaining = rem;
       }
@@ -2503,19 +1958,18 @@ async function insertExplodingDragon(position) {
         "meta/lastLog": logText
       });
     } catch (err) {
-      console.error("Ошибка при возврате Дракончика в колоду:", err);
-      addLog("Не удалось синхронизировать возврат Дракончика с сервером.");
+      console.error(err);
     }
     return;
   }
 
   const clamped = Math.max(0, Math.min(gameState.deck.length, Number(position) || 0));
   gameState.deck.splice(clamped, 0, "exploding");
-  addLog("Огненный Дракончик тайно возвращён в колоду...");
+  addLog("Дракончик спрятан в колоду...");
   endSingleTurn(true);
 }
 
-function endSingleTurn(wasDraw) {
+function endSingleTurn() {
   gameState.turnsRemaining--;
   if (gameState.turnsRemaining <= 0) {
     advanceTurnIndex();
@@ -2544,7 +1998,7 @@ function checkVictoryOrContinue() {
     document.getElementById("gameover-title").textContent =
       winner && winner.id === gameState.myId ? "🏆 Вы победили!" : "💥 Игра окончена";
     document.getElementById("gameover-desc").textContent =
-      winner ? `Победитель партии: ${winner.name}!` : "Никого не осталось в живых.";
+      winner ? `Победитель партии: ${winner.name}!` : "Никого не осталось.";
     renderTable();
     openModal("gameover-modal");
     return;
@@ -2555,7 +2009,6 @@ function checkVictoryOrContinue() {
   scheduleBotIfNeeded();
 }
 
-// --- СОХРАНЕНИЕ НИКНЕЙМОВ В LOCALSTORAGE ---
 const STORAGE_KEYS = {
   localName: "explodra_local_name_v1",
   onlineName: "explodra_online_name_v1"
@@ -2564,29 +2017,15 @@ const STORAGE_KEYS = {
 function initSavedNicknames() {
   const localInput = document.getElementById("local-player-name");
   const onlineInput = document.getElementById("online-player-name");
-
   const savedLocal = localStorage.getItem(STORAGE_KEYS.localName);
   const savedOnline = localStorage.getItem(STORAGE_KEYS.onlineName);
-
   if (localInput && savedLocal !== null) localInput.value = savedLocal;
   if (onlineInput && savedOnline !== null) onlineInput.value = savedOnline;
-
-  if (localInput) {
-    localInput.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_KEYS.localName, localInput.value);
-    });
-  }
-
-  if (onlineInput) {
-    onlineInput.addEventListener("input", () => {
-      localStorage.setItem(STORAGE_KEYS.onlineName, onlineInput.value);
-    });
-  }
+  if (localInput) localInput.addEventListener("input", () => localStorage.setItem(STORAGE_KEYS.localName, localInput.value));
+  if (onlineInput) onlineInput.addEventListener("input", () => localStorage.setItem(STORAGE_KEYS.onlineName, onlineInput.value));
 }
-
 initSavedNicknames();
 
-// --- ЛОГИКА AI-БОТОВ ---
 function scheduleBotIfNeeded() {
   if (!gameState.active || gameState.mode !== "local") return;
   const current = gameState.players[gameState.turnIndex];
