@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800;900&display=swap" rel="stylesheet">
 <title>Взрывные Дракончики — Карточная онлайн-игра</title>
-<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=nvXO2sTcM0NSG15HUpSIB36P1iQN-VKVx_US1c6bEVoDPSjAJseCR2KYFHSF2gIqNGZ7_6Il7FamdX-3zeYoZjfQzZtE5tVCO8zcai4WUQ541HNMLRqXsk4pRFbmF8Y0gBfCPJHqH6M_1VYIsi_0413fQrpd4RmMi8zVQwHRd1cUBdYTrg1Eh9hDeYjKf80UBLrXZ2v76yt2bcTv0cSl_x_fKEC0zFvt1KDzQ-Pz7ccyJK6qAJhM0MJXYNrXz3n641_cJ541m55xF9Vk7UBxlB1CU8GdSsw6N6hQltyxz0YHwe9aWHNbEliyul4O5mwB" charset="UTF-8"></script><style>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=Wfj5Q3aXNxFp_15j4yf6wMfPG9LrArAwiNvomkPadEWBOtEIBON276XzGW9RUsnmRY3gucXuBqoTl_ye4XeRILddD5jMUbOe11qpZJmcZ_ztRBBK51Fj1SYPWSCkMOvff233xB7o1FUeFKMKmvN2G7Wly-ATZiWjPXdApnQNszEsoJa6AmYNmY8b9EvlSIzvwHIQx8zpJ7g2ihqHfI9dM10b9hiK4TCpg1bqT5JYSIsxskukC4sK9TCAHnlFJ0FeVg9rEvcQQMdzodB7yj8srfqZROQ5bzjwpmLzoV8F3m8zG1qNtXicE3Ci19ERJVCA" charset="UTF-8"></script><style>
   :root {
     --bg-dark: #120e1c;
     --bg-panel: #1d172e;
@@ -586,40 +586,69 @@
   }
 
   .game-card {
-    width: 146px;
-    height: 204px;
-    border-radius: 16px;
+    width: 150px;
+    height: 210px;
+    border-radius: 17px;
     padding: 9px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     position: relative;
     overflow: hidden;
-    border: 2px solid rgba(255, 255, 255, 0.34);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65);
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    border: 2px solid rgba(255, 255, 255, 0.36);
+    box-shadow:
+      0 0 0 1px rgba(0, 0, 0, 0.55) inset,
+      0 14px 26px rgba(0, 0, 0, 0.72);
+    transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.2s ease, border-color 0.2s ease;
     cursor: pointer;
     flex-shrink: 0;
   }
 
+  /* Текстура диагональной сетки / чешуи поверх фона карты */
+  .game-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(130deg, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0.04) 45%, rgba(0, 0, 0, 0.28) 100%);
+    background-size: 12px 12px, 100% 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Внутренняя коллекционная рамка */
   .game-card::after {
     content: "";
     position: absolute;
-    inset: 4px;
+    inset: 5px;
     border-radius: 12px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.08);
     pointer-events: none;
+    z-index: 1;
+  }
+
+  .game-card > * {
+    position: relative;
+    z-index: 2;
   }
 
   .game-card:hover {
-    transform: translateY(-10px) scale(1.03);
+    transform: translateY(-11px) scale(1.035);
     border-color: #fff;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.35) inset,
+      0 20px 36px rgba(0, 0, 0, 0.85),
+      0 0 20px rgba(255, 224, 138, 0.25);
   }
 
   .game-card.selected {
-    transform: translateY(-14px) scale(1.04);
+    transform: translateY(-15px) scale(1.045);
     border-color: var(--gold-light);
-    box-shadow: 0 0 24px rgba(245, 185, 66, 0.85);
+    box-shadow:
+      0 0 0 2px rgba(255, 224, 138, 0.55) inset,
+      0 0 26px rgba(245, 185, 66, 0.9);
   }
 
   .selected-badge {
@@ -627,38 +656,104 @@
     font-size: 0.68rem;
     font-weight: 900;
     color: #1a1205;
-    background: var(--gold);
+    background: var(--gold-light);
     padding: 2px 6px;
     border-radius: 999px;
+    flex-shrink: 0;
   }
 
   .game-card.selected .selected-badge {
     display: inline-block;
   }
 
-  .theme-exploding { background: linear-gradient(160deg, #5c0a0a 0%, #b81d13 55%, #ff6a00 100%); border-color: #ff9e44; }
-  .theme-defuse    { background: linear-gradient(160deg, #0b3d2e 0%, #167a5b 55%, #2dd4bf 100%); border-color: #5eead4; }
-  .theme-attack    { background: linear-gradient(160deg, #4a150b 0%, #9a3412 55%, #f97316 100%); border-color: #fdba74; }
-  .theme-skip      { background: linear-gradient(160deg, #0c2d48 0%, #145da0 55%, #38bdf8 100%); border-color: #7dd3fc; }
-  .theme-seethefuture { background: linear-gradient(160deg, #2e1065 0%, #6d28d9 55%, #c084fc 100%); border-color: #e9d5ff; }
-  .theme-shuffle   { background: linear-gradient(160deg, #3f2e05 0%, #854d0e 55%, #eab308 100%); border-color: #fef08a; }
-  .theme-favor     { background: linear-gradient(160deg, #4c0519 0%, #9f1239 55%, #fb7185 100%); border-color: #fecdd3; }
-  .theme-dragon-ruby    { background: linear-gradient(160deg, #450a0a 0%, #991b1b 60%, #ef4444 100%); }
-  .theme-dragon-emerald { background: linear-gradient(160deg, #052e16 0%, #166534 60%, #22c55e 100%); }
-  .theme-dragon-sapphire{ background: linear-gradient(160deg, #172554 0%, #1e40af 60%, #3b82f6 100%); }
-  .theme-dragon-amber   { background: linear-gradient(160deg, #451a03 0%, #b45309 60%, #f59e0b 100%); }
+  .theme-exploding {
+    background: radial-gradient(circle at 50% 35%, rgba(255, 214, 102, 0.32), transparent 60%),
+                linear-gradient(160deg, #590909 0%, #b91c1c 52%, #ea580c 100%);
+    border-color: #fdba74;
+  }
+  .theme-defuse {
+    background: radial-gradient(circle at 50% 35%, rgba(167, 243, 208, 0.28), transparent 60%),
+                linear-gradient(160deg, #064e3b 0%, #059669 55%, #14b8a6 100%);
+    border-color: #6ee7b7;
+  }
+  .theme-attack {
+    background: radial-gradient(circle at 50% 35%, rgba(254, 215, 170, 0.25), transparent 60%),
+                linear-gradient(160deg, #431407 0%, #c2410c 55%, #f97316 100%);
+    border-color: #fed7aa;
+  }
+  .theme-skip {
+    background: radial-gradient(circle at 50% 35%, rgba(186, 230, 253, 0.26), transparent 60%),
+                linear-gradient(160deg, #0c4a6e 0%, #0284c7 55%, #38bdf8 100%);
+    border-color: #bae6fd;
+  }
+  .theme-seethefuture {
+    background: radial-gradient(circle at 50% 35%, rgba(233, 213, 255, 0.28), transparent 60%),
+                linear-gradient(160deg, #3b0764 0%, #7e22ce 55%, #a855f7 100%);
+    border-color: #e9d5ff;
+  }
+  .theme-shuffle {
+    background: radial-gradient(circle at 50% 35%, rgba(254, 240, 138, 0.28), transparent 60%),
+                linear-gradient(160deg, #422006 0%, #a16207 55%, #eab308 100%);
+    border-color: #fef08a;
+  }
+  .theme-favor {
+    background: radial-gradient(circle at 50% 35%, rgba(254, 205, 211, 0.26), transparent 60%),
+                linear-gradient(160deg, #4c0519 0%, #be123c 55%, #fb7185 100%);
+    border-color: #fecdd3;
+  }
+  .theme-dragon-ruby {
+    background: radial-gradient(circle at 50% 35%, rgba(254, 202, 202, 0.26), transparent 60%),
+                linear-gradient(160deg, #450a0a 0%, #b91c1c 58%, #ef4444 100%);
+    border-color: #fca5a5;
+  }
+  .theme-dragon-emerald {
+    background: radial-gradient(circle at 50% 35%, rgba(187, 247, 208, 0.26), transparent 60%),
+                linear-gradient(160deg, #052e16 0%, #15803d 58%, #22c55e 100%);
+    border-color: #86efac;
+  }
+  .theme-dragon-sapphire {
+    background: radial-gradient(circle at 50% 35%, rgba(191, 219, 254, 0.26), transparent 60%),
+                linear-gradient(160deg, #172554 0%, #1d4ed8 58%, #3b82f6 100%);
+    border-color: #93c5fd;
+  }
+  .theme-dragon-amber {
+    background: radial-gradient(circle at 50% 35%, rgba(254, 243, 199, 0.28), transparent 60%),
+                linear-gradient(160deg, #451a03 0%, #b45309 58%, #f59e0b 100%);
+    border-color: #fcd34d;
+  }
 
   .card-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 4px;
-    font-size: 0.7rem;
+    font-size: 0.69rem;
     font-weight: 800;
     text-transform: uppercase;
-    background: rgba(0, 0, 0, 0.45);
-    padding: 4px 6px;
-    border-radius: 7px;
+    letter-spacing: 0.3px;
+    background: linear-gradient(90deg, rgba(10, 7, 18, 0.72), rgba(10, 7, 18, 0.52));
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    padding: 4px 7px;
+    border-radius: 8px;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+  }
+
+  .card-tag-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 3px;
+  }
+
+  .card-type-pill {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(0, 0, 0, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 1px 6px;
+    border-radius: 999px;
   }
 
   .card-art {
@@ -666,21 +761,27 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    margin: 2px 0;
+    border-radius: 999px;
+    background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.16), transparent 68%);
   }
 
   .card-art svg {
-    width: 78px;
-    height: 78px;
-    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6));
+    width: 82px;
+    height: 82px;
+    filter: drop-shadow(0 7px 13px rgba(0, 0, 0, 0.68));
   }
 
   .card-desc {
-    font-size: 0.68rem;
-    line-height: 1.22;
+    font-size: 0.67rem;
+    line-height: 1.24;
     text-align: center;
-    background: rgba(10, 7, 18, 0.62);
+    background: linear-gradient(180deg, rgba(10, 7, 18, 0.66), rgba(10, 7, 18, 0.84));
+    border: 1px solid rgba(255, 255, 255, 0.14);
     padding: 5px 6px;
-    border-radius: 8px;
+    border-radius: 9px;
+    color: #f8fafc;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
   }
 
   /* --- MODALS --- */
@@ -1769,10 +1870,17 @@ function createCardElement(type, index = -1, isSelected = false, extraAnimClass 
   const def = CARD_DEFS[type] || CARD_DEFS.dragon_ruby;
   const div = document.createElement("div");
   div.className = `game-card ${def.theme} ${isSelected ? "selected" : ""} ${extraAnimClass}`.trim();
+  const categoryLabel = def.isCombo
+    ? "КОМБО ×2"
+    : (type === "exploding" ? "УГРОЗА" : (type === "defuse" ? "ЗАЩИТА" : "ДЕЙСТВИЕ"));
+
   div.innerHTML = `
-    <div class="card-header">
-      <span>${def.name}</span>
-      <span class="selected-badge">✓</span>
+    <div>
+      <div class="card-header">
+        <span>${def.name}</span>
+        <span class="selected-badge">✓</span>
+      </div>
+      <div class="card-tag-row"><span class="card-type-pill">${categoryLabel}</span></div>
     </div>
     <div class="card-art">${def.svg}</div>
     <div class="card-desc">${def.desc}</div>
